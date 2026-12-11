@@ -1,0 +1,67 @@
+// Gera o mapa da partida: forma pelo número de nações, pilha de hexágonos sorteada
+// (equilibrada por terreno) e um teste de justiça entre as capitais.
+const embaralha = (a, rnd) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+export function geometria(M, regioes) {
+  const cx = (r) => [r.left + M.hexL / 2, r.top + M.hexA / 2];
+  const viz = {};
+  regioes.forEach((a) => { viz[a.id] = regioes.filter((b) => b !== a && Math.hypot(cx(a)[0] - cx(b)[0], cx(a)[1] - cx(b)[1]) < 200).map((b) => b.id); });
+  const dist = (orig) => { const d = { [orig]: 0 }; const fila = [orig]; while (fila.length) { const x = fila.shift(); viz[x].forEach((y) => { if (d[y] === undefined) { d[y] = d[x] + 1; fila.push(y); } }); } return d; };
+  return { viz, dist };
+}
+
+// pega n hexágonos da pilha, um de cada terreno por vez (diferença de no máximo 1 entre terrenos)
+function sorteiaPilha(pilha, n, rnd) {
+  const grupos = {}; pilha.forEach((t) => { (grupos[t.terreno] = grupos[t.terreno] || []).push(t); });
+  Object.keys(grupos).forEach((k) => { grupos[k] = embaralha(grupos[k], rnd); });
+  const ordem = embaralha(Object.keys(grupos), rnd); const saida = [];
+  for (let volta = 0; saida.length < n && volta < 99; volta++) ordem.forEach((k) => { if (saida.length < n && grupos[k][volta]) saida.push(grupos[k][volta]); });
+  return embaralha(saida, rnd);
+}
+
+export function gerarMapa(G, lugares, rnd = Math.random) {
+  const M = G.mapa; const forma = M.formas[lugares.length] || M.formas[2]; const E = M.equilibrio;
+  const cel = [];
+  forma.colunas.forEach((linhas, c) => linhas.forEach((l) => cel.push({ c, l, left: c * M.passoX, top: l * M.passoY + (c % 2 === 0 ? M.desloca : 0) })));
+  cel.sort((a, b) => a.c - b.c || a.l - b.l).forEach((x, i) => { x.id = i + 1; });
+  const { dist } = geometria(M, cel);
+  const capIds = forma.capitais.map(([c, l]) => cel.find((x) => x.c === c && x.l === l).id);
+  const D = Object.fromEntries(capIds.map((id) => [id, dist(id)]));
+  const peso = (d) => (d === 1 ? 1 : d === 2 ? 0.5 : 0);
+  let melhor = null;
+  for (let t = 0; t < E.tentativas; t++) {
+    const donos = embaralha(lugares, rnd); // qual nação fica em qual capital
+    const capDe = Object.fromEntries(capIds.map((id, i) => [id, donos[i]]));
+    const livres = cel.filter((x) => !capDe[x.id]);
+    const tiles = sorteiaPilha(G.pilha, livres.length, rnd);
+    const regioes = cel.map((x) => {
+      const base = { id: x.id, left: x.left, top: x.top };
+      if (capDe[x.id]) { const N = G.nacoes[capDe[x.id]]; return Object.assign(base, { nome: N.capitalNome, terreno: N.capitalTerreno, capital: capDe[x.id], vida: 3 }); }
+      const tl = tiles[livres.indexOf(x)]; return Object.assign(base, { nome: tl.nome, terreno: tl.terreno, vida: tl.vida });
+    });
+    const comuns = regioes.filter((r) => !r.capital);
+    // nota de justiça: Vida perto de cada capital, terreno de defesa perto, terreno favorito
+    const valor = capIds.map((cid) => comuns.reduce((s, r) => s + r.vida * peso(D[cid][r.id]), 0));
+    const defesa = capIds.map((cid) => comuns.filter((r) => D[cid][r.id] <= 2 && G.terrenoDefensivo.includes(r.terreno)).length);
+    const favOk = capIds.every((cid) => { const fav = G.nacoes[capDe[cid]].terrenoFavorito; return !fav || comuns.some((r) => r.terreno === fav && D[cid][r.id] <= 2); });
+    const difV = Math.max(...valor) - Math.min(...valor); const difD = Math.max(...defesa) - Math.min(...defesa);
+    // acampamentos: um por capital, à mesma distância dela e mais perto dela que das outras
+    let rebeldes = null;
+    for (const d of embaralha(G.rebeldesDistancia, rnd)) {
+      const escolha = [];
+      for (const cid of embaralha(capIds, rnd)) {
+        const ok = comuns.filter((r) => r.vida > 0 && !escolha.includes(r.id) && D[cid][r.id] === d && capIds.every((o) => o === cid || D[o][r.id] > d));
+        if (!ok.length) break; escolha.push(ok[Math.floor(rnd() * ok.length)].id);
+      }
+      if (escolha.length === capIds.length) { rebeldes = escolha; break; }
+    }
+    const media = G.pilha.reduce((s, x) => s + x.vida, 0) / G.pilha.length;
+    const difT = Math.abs(comuns.reduce((s, r) => s + r.vida, 0) - media * comuns.length); const totOk = difT <= E.vidaTotal;
+    const nota = difV * 2 + difD + (favOk ? 0 : 5) + (totOk ? 0 : difT) + (rebeldes ? 0 : 50);
+    const cand = { regioes, rebeldes: rebeldes || [], nota, valor, defesa };
+    if (difV <= E.vidaPerto && difD <= E.defesaPerto && favOk && totOk && rebeldes) { melhor = cand; break; }
+    if (!melhor || nota < melhor.nota) melhor = cand;
+  }
+  const largura = Math.max(...cel.map((x) => x.left)) + M.hexL; const altura = Math.max(...cel.map((x) => x.top)) + M.hexA;
+  return { regioes: melhor.regioes, rebeldes: melhor.rebeldes, largura, altura, justica: { vidaPerto: melhor.valor, defesaPerto: melhor.defesa } };
+}

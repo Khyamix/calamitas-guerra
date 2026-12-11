@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.2',
+  versao: '4.3',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: 4,
   regioesColher: [3, 3, 4, 3], // por estação (Colheita no outono)
@@ -17,20 +17,31 @@ window.GUERRA = {
     floresta: '#a9c793', agua: '#a6cadb', deserto: '#e8cf95', ruina: '#c4bdb1', cidade: '#cfbadb', capital: '#1f1b16',
   },
   terrenoDefensivo: ['floresta', 'cidade'], // +1 para quem defende
-  // left/top em px no mapa de 800 × 520 (hexágonos de 196 × 170)
-  regioes: [
-    { id: 1, nome: 'Formigueiro Profundo', terreno: 'floresta', capital: 'insetos', left: 0, top: 86, vida: 3 },
-    { id: 2, nome: 'Desfiladeiro', terreno: 'deserto', left: 0, top: 259, vida: 1 },
-    { id: 3, nome: 'Floresta Tropical', terreno: 'floresta', left: 150, top: 0, vida: 3 },
-    { id: 4, nome: 'Zona Radioativa', terreno: 'ruina', left: 150, top: 173, vida: 1 },
-    { id: 5, nome: 'Manguezal', terreno: 'agua', left: 150, top: 346, vida: 3 },
-    { id: 6, nome: 'Pedra Solar', terreno: 'ruina', left: 300, top: 86, vida: 2 },
-    { id: 7, nome: 'Ruínas Reconstruídas', terreno: 'cidade', left: 300, top: 259, vida: 2 },
-    { id: 8, nome: 'Bosque Tranquilo', terreno: 'floresta', left: 450, top: 0, vida: 3 },
-    { id: 9, nome: 'Mercado Negro', terreno: 'ruina', left: 450, top: 173, vida: 1 },
-    { id: 10, nome: 'Recife', terreno: 'agua', left: 450, top: 346, vida: 3 },
-    { id: 11, nome: 'Terra dos Ventos', terreno: 'deserto', left: 600, top: 86, vida: 1 },
-    { id: 12, nome: 'Cidadela de Tongata', terreno: 'agua', capital: 'crustaceos', left: 600, top: 259, vida: 3 },
+  // Mapa sorteado: a forma depende do número de nações; os hexágonos saem da pilha abaixo.
+  mapa: {
+    passoX: 150, passoY: 173, desloca: 86, hexL: 196, hexA: 170, // colunas pares descem meio hexágono
+    formas: {
+      2: { colunas: [[0, 1], [0, 1, 2], [0, 1], [0, 1, 2], [0, 1]], capitais: [[0, 0], [4, 1]] }, // 12 hexágonos, 10 da pilha
+      3: { colunas: [[0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 2]], capitais: [[0, 0], [2, 2], [3, 0]] }, // 15, 12 da pilha; capitais a 3 passos entre si
+      4: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2]], capitais: [[0, 0], [1, 3], [3, 0], [4, 2]] }, // 17, 13 da pilha; capitais a 3 ou 4 passos
+    },
+    // o sorteio se repete até a Vida perto de cada capital (vizinhos valem 1, a 2 passos valem ½)
+    // diferir no máximo 1, os terrenos de defesa perto diferirem no máximo 1
+    // e a Vida total do mapa ficar a até 2 da média da pilha
+    equilibrio: { vidaPerto: 1, defesaPerto: 1, vidaTotal: 2, tentativas: 500 },
+  },
+  // pilha de hexágonos: 4 de cada terreno; o sorteio pega os terrenos por igual
+  pilha: [
+    { nome: 'Floresta Tropical', terreno: 'floresta', vida: 3 }, { nome: 'Bosque Tranquilo', terreno: 'floresta', vida: 3 },
+    { nome: 'Mata dos Esporos', terreno: 'floresta', vida: 2 }, { nome: 'Selva de Fungos', terreno: 'floresta', vida: 2 },
+    { nome: 'Manguezal', terreno: 'agua', vida: 3 }, { nome: 'Recife', terreno: 'agua', vida: 3 },
+    { nome: 'Delta Salobro', terreno: 'agua', vida: 2 }, { nome: 'Lago Turvo', terreno: 'agua', vida: 1 },
+    { nome: 'Ruínas Reconstruídas', terreno: 'cidade', vida: 3 }, { nome: 'Vila dos Expulsos', terreno: 'cidade', vida: 2 },
+    { nome: 'Porto Antigo', terreno: 'cidade', vida: 2 }, { nome: 'Torre do Relógio', terreno: 'cidade', vida: 1 },
+    { nome: 'Pedra Solar', terreno: 'ruina', vida: 2 }, { nome: 'Mercado Negro', terreno: 'ruina', vida: 2 },
+    { nome: 'Zona Radioativa', terreno: 'ruina', vida: 1 }, { nome: 'Ferro-Velho', terreno: 'ruina', vida: 1 },
+    { nome: 'Oásis Partido', terreno: 'deserto', vida: 2 }, { nome: 'Desfiladeiro', terreno: 'deserto', vida: 1 },
+    { nome: 'Terra dos Ventos', terreno: 'deserto', vida: 1 }, { nome: 'Dunas de Vidro', terreno: 'deserto', vida: 1 },
   ],
   // unidades comuns a todas as nações
   comuns: [
@@ -40,8 +51,8 @@ window.GUERRA = {
   ],
   rebelde: { tipo: 'rebelde', nome: 'Rebelde', forca: 1, rot: 'R' },
   chefe: { tipo: 'chefe', nome: 'Chefe Rebelde', forca: 3, rot: 'C' },
-  // acampamentos: começam num par espelhado sorteado; crescem no fim de cada estação sem ataque
-  paresRebeldes: [[2, 11], [3, 10], [4, 9], [5, 8], [6, 7]],
+  // acampamentos: um por capital, a 1 ou 2 passos dela e mais perto dela que das outras; crescem no fim de cada estação sem ataque
+  rebeldesDistancia: [1, 2],
   rebeldesIniciais: 2,
   rebeldesMax: 3, // depois disso, mais uma estação sem ataque traz o Chefe
   novoAcampamento: 2, // Rebeldes do acampamento que surge no fim de cada estação
@@ -68,7 +79,7 @@ window.GUERRA = {
   inicio: ['recruta', 'recruta', 'guerreiro'],
   nacoes: {
     insetos: {
-      nome: 'Insetos', papel: 'Praga', cor: '#5c6b1c', capital: 1, colheita: 2, limiteUnidades: 14,
+      nome: 'Insetos', papel: 'Praga', cor: '#5c6b1c', capitalNome: 'Formigueiro Profundo', capitalTerreno: 'floresta', colheita: 2, limiteUnidades: 14,
       traco: 'Praga: ao Colher, pegam 2 fichas de cada região (até o limite de regiões), e não 1.',
       acao: { nome: 'Enxamear', custo: 1, texto: 'Pague 1 Vida e ponha 2 Larvas numa região sua com Vida; a região perde 1 de Vida.' },
       unidades: [
@@ -84,12 +95,12 @@ window.GUERRA = {
       ],
     },
     crustaceos: {
-      nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capital: 12, colheita: 1, limiteUnidades: 8,
+      nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capitalNome: 'Cidadela de Tongata', capitalTerreno: 'agua', terrenoFavorito: 'agua', colheita: 1, limiteUnidades: 8,
       bonusDefesaAgua: 1,
       traco: 'Carapaça: +1 de força quando defendem em água ou na capital (a cidadela conta como água).',
       acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim da estação.' },
       unidades: [
-        { tipo: 'guarda', nome: 'Guarda de Coral', forca: 3, custo: null, rot: 'G', texto: 'Só pela Muda. Ao perder, só é tirada se for a única unidade.' },
+        { tipo: 'guarda', nome: 'Guarda de Coral', forca: 3, custo: null, rot: 'G', texto: 'Só pela Muda (força 0 até o fim da estação). Ao perder, só é tirada se for a única unidade.' },
         { tipo: 'tamarutaca', nome: 'Tamarutaca', forca: 2, custo: 4, rot: 'T', texto: 'Quando ataca, 1 unidade de força 1 do defensor sai antes da batalha.' },
       ],
       cartas: [
