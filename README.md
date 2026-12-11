@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.2)
 
-Mesa online para testar a versão 4 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
+Mesa online para testar a versão 4.2 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
 
 ## Como jogar
 

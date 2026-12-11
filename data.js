@@ -1,7 +1,8 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: 'v4',
+  versao: '4.2',
+  limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: 4,
   regioesColher: [3, 3, 4, 3], // por estação (Colheita no outono)
   limiteMundoPorJogador: 4, // o mundo morre com Vida total do mapa <= isto × jogadores
@@ -21,12 +22,12 @@ window.GUERRA = {
     { id: 1, nome: 'Formigueiro Profundo', terreno: 'floresta', capital: 'insetos', left: 0, top: 86, vida: 3 },
     { id: 2, nome: 'Desfiladeiro', terreno: 'deserto', left: 0, top: 259, vida: 1 },
     { id: 3, nome: 'Floresta Tropical', terreno: 'floresta', left: 150, top: 0, vida: 3 },
-    { id: 4, nome: 'Zona Radioativa', terreno: 'ruina', left: 150, top: 173, vida: 1, rebeldes: 2 },
+    { id: 4, nome: 'Zona Radioativa', terreno: 'ruina', left: 150, top: 173, vida: 1 },
     { id: 5, nome: 'Manguezal', terreno: 'agua', left: 150, top: 346, vida: 3 },
     { id: 6, nome: 'Pedra Solar', terreno: 'ruina', left: 300, top: 86, vida: 2 },
     { id: 7, nome: 'Ruínas Reconstruídas', terreno: 'cidade', left: 300, top: 259, vida: 2 },
     { id: 8, nome: 'Bosque Tranquilo', terreno: 'floresta', left: 450, top: 0, vida: 3 },
-    { id: 9, nome: 'Mercado Negro', terreno: 'ruina', left: 450, top: 173, vida: 1, rebeldes: 2 },
+    { id: 9, nome: 'Mercado Negro', terreno: 'ruina', left: 450, top: 173, vida: 1 },
     { id: 10, nome: 'Recife', terreno: 'agua', left: 450, top: 346, vida: 3 },
     { id: 11, nome: 'Terra dos Ventos', terreno: 'deserto', left: 600, top: 86, vida: 1 },
     { id: 12, nome: 'Cidadela de Tongata', terreno: 'agua', capital: 'crustaceos', left: 600, top: 259, vida: 3 },
@@ -38,6 +39,13 @@ window.GUERRA = {
     { tipo: 'campeao', nome: 'Campeão', forca: 3, custo: 4, rot: '3' },
   ],
   rebelde: { tipo: 'rebelde', nome: 'Rebelde', forca: 1, rot: 'R' },
+  chefe: { tipo: 'chefe', nome: 'Chefe Rebelde', forca: 3, rot: 'C' },
+  // acampamentos: começam num par espelhado sorteado; crescem no fim de cada estação sem ataque
+  paresRebeldes: [[2, 11], [3, 10], [4, 9], [5, 8], [6, 7]],
+  rebeldesIniciais: 2,
+  rebeldesMax: 3, // depois disso, mais uma estação sem ataque traz o Chefe
+  novoAcampamento: 2, // Rebeldes do acampamento que surge no fim de cada estação
+  saqueChefe: 3,
   // batalha
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
   pilhagemAtacante: 2, // o atacante vencedor pega isto da reserva do perdedor
@@ -60,7 +68,7 @@ window.GUERRA = {
   inicio: ['recruta', 'recruta', 'guerreiro'],
   nacoes: {
     insetos: {
-      nome: 'Insetos', papel: 'Praga', cor: '#5c6b1c', capital: 1, colheita: 2,
+      nome: 'Insetos', papel: 'Praga', cor: '#5c6b1c', capital: 1, colheita: 2, limiteUnidades: 14,
       traco: 'Praga: ao Colher, pegam 2 fichas de cada região (até o limite de regiões), e não 1.',
       acao: { nome: 'Enxamear', custo: 1, texto: 'Pague 1 Vida e ponha 2 Larvas numa região sua com Vida; a região perde 1 de Vida.' },
       unidades: [
@@ -76,7 +84,7 @@ window.GUERRA = {
       ],
     },
     crustaceos: {
-      nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capital: 12, colheita: 1,
+      nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capital: 12, colheita: 1, limiteUnidades: 8,
       bonusDefesaAgua: 1,
       traco: 'Carapaça: +1 de força quando defendem em água ou na capital (a cidadela conta como água).',
       acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim da estação.' },
