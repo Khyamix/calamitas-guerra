@@ -50,7 +50,9 @@ function estadoInicial() {
   LUGARES.forEach((l) => G.inicio.forEach((t) => por(t, l, G.nacoes[l].capital)));
   G.regioes.filter((r) => r.rebeldes).forEach((r) => { for (let i = 0; i < r.rebeldes; i++) por('rebelde', 'neutro', r.id); });
   const jog = {}; LUGARES.forEach((l) => { jog[l] = { reserva: G.vidaInicialReserva, turnos: 0, usadas: {} }; });
+  const sorteio = G.rebeldeCartas.map((c) => c.id).sort(() => Math.random() - 0.5).slice(0, G.rebeldesPorPartida);
   return { v: 4, criado: Date.now(), lugares: Object.fromEntries(LUGARES.map((l) => [l, ''])), estacao: 0, fim: false, vida, pecas, jog,
+    rebeldes: { baralho: Object.fromEntries(sorteio.map((id, i) => ['k' + i, id])), usadas: {} },
     batalha: { ativa: false }, log: {} };
 }
 const privadoInicial = () => ({ escolhida: '' });
@@ -128,6 +130,14 @@ async function reagir() {
   if (b.ativa && !b.revelar) {
     const parts = participantes(b);
     if (parts.length && parts.every((l) => b.escolheu && b.escolheu[l])) await mudar({ 'batalha.revelar': true }, 'Cartas de combate reveladas.');
+  }
+  if (b.ativa && b.revelar && b.defensor === 'neutro' && !(b.mostrou && b.mostrou.neutro) && lugaresQuePosso().includes(b.atacante) && S.rebeldes) {
+    const ids = Object.values(S.rebeldes.baralho || {}); let usadas = Object.assign({}, S.rebeldes.usadas);
+    let livres = ids.filter((id) => !usadas[id]); if (!livres.length) { usadas = {}; livres = ids; }
+    const id = livres[Math.floor(Math.random() * livres.length)]; usadas[id] = true;
+    const todas = ids.every((x) => usadas[x]);
+    const c = G.rebeldeCartas.find((x) => x.id === id);
+    await mudar({ 'batalha.mostrou.neutro': id, 'rebeldes.usadas': todas ? {} : usadas }, 'Os Rebeldes viraram ' + c.nome + ' (' + c.valor + ').' + (todas ? ' O baralho dos Rebeldes foi embaralhado de novo.' : ''));
   }
   if (b.ativa && b.revelar) {
     for (const l of lugaresQuePosso()) {
@@ -280,6 +290,12 @@ function bonus(b, lado) {
   return itens;
 }
 function forcaBase(b, lado) { return unidadesEm(b.regiao).filter((p) => p.dono === lado).reduce((s, p) => s + (TIPOS[p.t].forca || 0), 0); }
+function htmlRebeldes() {
+  if (!S.rebeldes) return '';
+  const ids = Object.values(S.rebeldes.baralho || {}); const us = S.rebeldes.usadas || {};
+  return `<details class="reb"><summary><strong>Baralho dos Rebeldes nesta partida</strong> (${ids.filter((id) => !us[id]).length} de ${ids.length} por sair)</summary><ul>${ids.map((id) => { const c = G.rebeldeCartas.find((x) => x.id === id);
+    return `<li class="${us[id] ? 'saiu' : ''}"><strong>${c.valor} · ${esc(c.nome)}</strong> — ${esc(c.texto)}${us[id] ? ' <em>(já saiu)</em>' : ''}</li>`; }).join('')}</ul></details>`;
+}
 function renderBatalha() {
   const b = S.batalha || {}; const el = $('#batalha');
   if (!b.ativa) {
@@ -287,15 +303,15 @@ function renderBatalha() {
       <select id="bat-reg" aria-label="Região da batalha">${G.regioes.map((r) => `<option value="${r.id}">${r.id} · ${esc(r.nome)}</option>`).join('')}</select>
       <select id="bat-atk" aria-label="Quem ataca">${LUGARES.map((l) => `<option value="${l}"${l === meuLugar ? ' selected' : ''}>${esc(NOMES[l])} ataca</option>`).join('')}</select>
       <button class="btn" data-acao="bat-iniciar">Iniciar batalha</button></div>
-      <span class="nota">Força = unidades + carta + bônus (floresta e cidade: +1 para quem defende; verão: +1 para quem ataca). Empate: vence quem defende.</span>`;
+      <span class="nota">Força = unidades + carta + bônus (floresta e cidade: +1 para quem defende; verão: +1 para quem ataca). Empate: vence quem defende.</span>` + htmlRebeldes();
     return;
   }
   const r = regiao(b.regiao); const lados = [b.atacante, b.defensor];
   const linhas = lados.map((l) => {
     const base = forcaBase(b, l); const bon = bonus(b, l); const somaB = bon.reduce((s, x) => s + x[1], 0);
-    const N = G.nacoes[l]; const mostrou = b.mostrou && b.mostrou[l]; const c = mostrou && N && N.cartas.find((x) => x.id === mostrou);
+    const N = G.nacoes[l]; const mostrou = b.mostrou && b.mostrou[l]; const c = mostrou && (N ? N.cartas : G.rebeldeCartas).find((x) => x.id === mostrou);
     const total = base + somaB + (c ? c.valor : 0);
-    const cartaTxt = l === 'neutro' ? 'sem carta' : (c ? `<span class="val">${c.valor}</span> <strong>${esc(c.nome)}</strong> — ${esc(c.texto)}` : (b.escolheu && b.escolheu[l] ? 'escolheu (oculta)' : (S.lugares[l] ? 'escolhendo…' : 'sem jogador')));
+    const cartaTxt = c ? `<span class="val">${c.valor}</span> <strong>${esc(c.nome)}</strong> — ${esc(c.texto)}` : l === 'neutro' ? (b.revelar ? 'virando…' : 'carta aleatória do baralho dos Rebeldes') : (c ? `<span class="val">${c.valor}</span> <strong>${esc(c.nome)}</strong> — ${esc(c.texto)}` : (b.escolheu && b.escolheu[l] ? 'escolheu (oculta)' : (S.lugares[l] ? 'escolhendo…' : 'sem jogador')));
     return `<div class="bat-lado" style="--cor:${N ? N.cor : '#6b6b6b'}"><strong>${esc(NOMES[l])} ${l === b.atacante ? '(ataca)' : '(defende)'}</strong> · unidades ${base}${bon.map((x) => ` + ${x[1]} ${x[0]}`).join('')} · carta: ${cartaTxt}${b.revelar ? ` · <strong>total ${total}</strong>` : ''}</div>`;
   }).join('');
   el.innerHTML = `<div class="bat-topo"><strong>Batalha na região ${r.id} · ${esc(r.nome)}</strong>
@@ -303,7 +319,7 @@ function renderBatalha() {
     <button class="btn mini" data-acao="bat-fim" data-v="atk">Atacante venceu</button>
     <button class="btn mini" data-acao="bat-fim" data-v="def">Defensor venceu</button>
     <button class="btn mini sec" data-acao="bat-cancelar">Cancelar</button></div>${linhas}
-    <p class="nota">O total não inclui os efeitos das cartas (Enxame, Muralha...): somem à mão. Ao decidir o vencedor, a mesa tira 1 de Vida da região e faz a pilhagem (o atacante vencedor pega 1 Vida do perdedor). Quem perde tira 1 unidade e recua o resto.</p>`;
+    <p class="nota">O total não inclui os efeitos das cartas: somem à mão. Ao decidir o vencedor, a mesa tira 1 de Vida da região e paga: vencedor +${G.vitoriaBanco} do banco; atacante vencedor pega ${G.pilhagemAtacante} da reserva do perdedor; defensor vencedor pega ${G.pilhagemDefensor} do atacante. Contra Rebeldes: vencer dá ${G.saqueRebelde}, perder custa ${G.perdaRebelde}. Quem perde tira 1 unidade e recua o resto.</p>` + htmlRebeldes();
 }
 function renderLog() {
   const itens = Object.values(S.log || {}).sort((a, b) => b.t - a.t).slice(0, 16);
@@ -364,14 +380,22 @@ async function acao(a, d) {
     case 'bat-revelar': await mudar({ 'batalha.revelar': true }, quem() + ' revelou as cartas.'); break;
     case 'bat-fim': {
       const b = S.batalha; const venceu = d.v === 'atk' ? b.atacante : b.defensor; const perdeu = d.v === 'atk' ? b.defensor : b.atacante;
-      const v = Math.max(0, vidaR(b.regiao) - 1);
-      const patch = { batalha: { ativa: false }, ['vida.r' + b.regiao]: regiao(b.regiao).capital ? vidaR(b.regiao) : v };
-      let msg = NOMES[venceu] + ' venceu a batalha na região ' + b.regiao + '.' + (regiao(b.regiao).capital ? '' : ' A região fica com ' + v + ' de Vida' + (v === 0 ? ' e morre' : '') + '.');
-      if (d.v === 'atk' && G.nacoes[perdeu]) {
-        const rp = (S.jog[perdeu] || {}).reserva || 0;
-        if (rp > 0) { patch['jog.' + perdeu + '.reserva'] = rp - 1; patch['jog.' + venceu + '.reserva'] = ((S.jog[venceu] || {}).reserva || 0) + 1; msg += ' Pilhagem: 1 Vida de ' + NOMES[perdeu] + ' para ' + NOMES[venceu] + '.'; }
+      const capital = !!regiao(b.regiao).capital; const v = Math.max(0, vidaR(b.regiao) - 1);
+      const patch = { batalha: { ativa: false }, ['vida.r' + b.regiao]: capital ? vidaR(b.regiao) : v };
+      const res = (l) => ((S.jog[l] || {}).reserva || 0);
+      const delta = {}; const add = (l, n) => { if (G.nacoes[l]) delta[l] = (delta[l] || 0) + n; };
+      let msg = NOMES[venceu] + ' venceu a batalha na região ' + b.regiao + '.' + (capital ? '' : ' A região fica com ' + v + ' de Vida' + (v === 0 ? ' e morre' : '') + '.');
+      if (b.defensor === 'neutro') {
+        if (d.v === 'atk') { add(b.atacante, G.saqueRebelde); msg += ' Saque do acampamento: +' + G.saqueRebelde + ' Vida para ' + NOMES[b.atacante] + ' (ajuste à mão se a carta dos Rebeldes mudar isso).'; }
+        else { const p = Math.min(G.perdaRebelde, res(b.atacante)); add(b.atacante, -p); msg += ' ' + NOMES[b.atacante] + ' perde ' + p + ' Vida para os Rebeldes.'; }
+      } else {
+        add(venceu, G.vitoriaBanco); msg += ' Vitória: +' + G.vitoriaBanco + ' Vida do banco.';
+        const quanto = Math.min(d.v === 'atk' ? G.pilhagemAtacante : G.pilhagemDefensor, res(perdeu));
+        if (quanto > 0) { add(perdeu, -quanto); add(venceu, quanto); msg += ' Pilhagem: ' + quanto + ' Vida de ' + NOMES[perdeu] + ' para ' + NOMES[venceu] + '.'; }
       }
+      Object.entries(delta).forEach(([l, n]) => { patch['jog.' + l + '.reserva'] = Math.max(0, res(l) + n); });
       if (G.nacoes[perdeu]) msg += ' ' + NOMES[perdeu] + ' tira 1 unidade, recua o resto e recupera 1 carta.';
+      else msg += ' Os Rebeldes saem da região (arraste-os para a Reserva).';
       await mudar(patch, msg); break;
     }
     case 'bat-cancelar': {

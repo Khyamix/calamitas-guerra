@@ -38,6 +38,25 @@ window.GUERRA = {
     { tipo: 'campeao', nome: 'Campeão', forca: 3, custo: 4, rot: '3' },
   ],
   rebelde: { tipo: 'rebelde', nome: 'Rebelde', forca: 1, rot: 'R' },
+  // batalha
+  vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
+  pilhagemAtacante: 2, // o atacante vencedor pega isto da reserva do perdedor
+  pilhagemDefensor: 1, // o defensor vencedor pega isto da reserva do atacante
+  saqueRebelde: 2, // vencer um acampamento (no lugar da vitória normal)
+  perdaRebelde: 1, // perder para os Rebeldes
+  rebeldesPorPartida: 5,
+  rebeldeCartas: [
+    { id: 'r1', valor: 3, nome: 'Mercenários', texto: 'Sem efeito.' },
+    { id: 'r2', valor: 2, nome: 'Emboscada no Mercado', texto: 'Se o atacante perder, perde 2 Vida em vez de 1.' },
+    { id: 'r3', valor: 2, nome: 'Armadilha de Sucata', texto: 'Antes da batalha, 1 unidade de força 1 do atacante sai.' },
+    { id: 'r4', valor: 1, nome: 'Barricada', texto: '+1 se a região é ruína ou cidade.' },
+    { id: 'r5', valor: 1, nome: 'Sabotagem', texto: 'Anula o efeito da carta do atacante (o valor dela continua).' },
+    { id: 'r6', valor: 1, nome: 'Contrabando', texto: 'Se os Rebeldes vencerem, roubam 1 Vida a mais do atacante.' },
+    { id: 'r7', valor: 1, nome: 'Refúgio dos Expulsos', texto: 'Se os Rebeldes perderem, o saque é de 3 Vida.' },
+    { id: 'r8', valor: 0, nome: 'Grito de Liberdade', texto: '+1 para cada Rebelde na região.' },
+    { id: 'r9', valor: 0, nome: 'Desertores', texto: 'Se o atacante vencer, 1 Rebelde vira um Recruta dele.' },
+    { id: 'r10', valor: 0, nome: 'Fuga pelos Esgotos', texto: 'Se perderem, os Rebeldes não dão saque: fogem para uma região vizinha sem dono, se houver.' },
+  ],
   inicio: ['recruta', 'recruta', 'guerreiro'],
   nacoes: {
     insetos: {
