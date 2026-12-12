@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.8',
+  versao: '4.9',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: 4,
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -96,14 +96,20 @@ window.GUERRA = {
       acao: { nome: 'Enxamear', custo: 1, texto: 'Pague 1 Vida e ponha 2 Larvas numa região sua com Vida; a região perde 1 de Vida.' },
       unidades: [
         { tipo: 'larva', nome: 'Larva', forca: 1, custo: null, rot: 'L', texto: 'Só por Enxamear ou pela carta Eclosão.' },
-        { tipo: 'vespa', nome: 'Vespa Parasitoide', forca: 2, custo: 3, rot: 'V', texto: 'Se vencer, a unidade que o perdedor tiraria vira uma Larva sua.' },
+        { tipo: 'vespa', nome: 'Vespa Parasitoide', forca: 2, custo: 3, rot: 'V', texto: 'Se vencer, 1 unidade que o perdedor tira vira uma Larva sua.' },
+      ],
+      // adaptações: compradas com Vida (gasta o turno), uma vez cada, valem até o fim da partida
+      adaptacoes: [
+        { id: 'asas', nome: 'Asas', custo: 3, texto: 'As Vespas andam até 2 regiões por Marcha.' },
+        { id: 'feromonio', nome: 'Feromônio', custo: 2, texto: 'Enxamear também vale numa região viva sem dono vizinha a uma sua; as Larvas a dominam.' },
+        { id: 'sentinelas', nome: 'Sentinelas', custo: 2, texto: '+1 de força quando defendem numa região com Larva sua.' },
       ],
       cartas: [
-        { id: 'i1', valor: 0, nome: 'Eclosão', texto: 'Depois da batalha, ponha 2 Larvas onde suas tropas terminaram, se a região tiver Vida.' },
+        { id: 'i1', valor: 0, nome: 'Eclosão', texto: '+1 para cada Larva sua na batalha. Se vencer, ponha 2 Larvas na região, se ela tiver Vida.' },
         { id: 'i2', valor: 1, nome: 'Enxame', texto: '+1 de força para cada 2 unidades suas na batalha.' },
         { id: 'i3', valor: 1, nome: 'Devorar', texto: 'Se vencer, tire mais 1 de Vida da região e guarde na reserva.' },
-        { id: 'i4', valor: 2, nome: 'Ferrão Venenoso', texto: 'Se vencer, o perdedor tira 1 unidade a mais.' },
-        { id: 'i5', valor: 3, nome: 'Maré de Quitina', texto: 'Só com 4 unidades suas na batalha; se não, vale 0.' },
+        { id: 'i4', valor: 2, nome: 'Ferrão Venenoso', texto: 'Se vencer, 1 unidade que o perdedor tira vira uma Larva sua.' },
+        { id: 'i5', valor: 3, nome: 'Maré de Quitina', texto: 'Só com 3 ou mais unidades suas na batalha; se não, vale 0.' },
       ],
     },
     crustaceos: {
@@ -115,11 +121,16 @@ window.GUERRA = {
         { tipo: 'guarda', nome: 'Guarda de Coral', forca: 3, custo: null, rot: 'G', texto: 'Só pela Muda (força 0 até o fim da estação). Ao perder, só é tirada se for a única unidade.' },
         { tipo: 'tamarutaca', nome: 'Tamarutaca', forca: 2, custo: 4, rot: 'T', texto: 'Quando ataca, 1 unidade de força 1 do defensor sai antes da batalha.' },
       ],
+      adaptacoes: [
+        { id: 'exoesqueleto', nome: 'Exoesqueleto', custo: 2, texto: 'A Guarda de Coral sai da Muda com força 1, e não 0.' },
+        { id: 'correnteza', nome: 'Correnteza', custo: 3, texto: 'Unidades que começam a Marcha em água (ou na capital) andam até 2 regiões.' },
+        { id: 'mareviva', nome: 'Maré Viva', custo: 3, texto: 'No fim das estações que recuperam Vida, as regiões de água que você domina ganham +1 a mais (máximo 4).' },
+      ],
       cartas: [
-        { id: 'c1', valor: 0, nome: 'Maré Alta', texto: '+2 de força se a batalha é em região de água.' },
-        { id: 'c2', valor: 1, nome: 'Muralha de Coral', texto: '+2 de força se você defende.' },
+        { id: 'c1', valor: 0, nome: 'Maré Alta', texto: '+2 de força se a batalha é em região de água ou vizinha a uma.' },
+        { id: 'c2', valor: 1, nome: 'Muralha de Coral', texto: '+1 de força se você defende com 2 ou mais unidades suas.' },
         { id: 'c3', valor: 1, nome: 'Recife Vivo', texto: 'Se vencer defendendo, a região ganha +1 de Vida.' },
-        { id: 'c4', valor: 2, nome: 'Pinça de Ferro', texto: 'Se vencer, o perdedor tira 1 unidade a mais.' },
+        { id: 'c4', valor: 2, nome: 'Pinça de Ferro', texto: 'Se vencer defendendo, o atacante tira 1 unidade a mais.' },
         { id: 'c5', valor: 3, nome: 'Golpe da Tamarutaca', texto: 'Só com a Tamarutaca na batalha; se não, vale 0.' },
       ],
     },

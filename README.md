@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.8)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.9)
 
-Mesa online para testar a versão 4.8 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
+Mesa online para testar a versão 4.9 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
 
 ## Como jogar
 
@@ -17,6 +17,12 @@ Mesa online para testar a versão 4.8 do board game, "a Vida é tudo" (Insetos c
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Adaptações e cartas (4.9)
+
+- **Evoluir:** seção nas Ações. Cada nação tem 3 Adaptações compradas com Vida (gasta o turno). A mesa aplica todas: Asas e Correnteza no alcance da marcha, Feromônio no Enxamear, Sentinelas e Exoesqueleto na força, Maré Viva no fim da estação.
+- **Recuperar carta:** o botão só aparece para quem acabou de perder, vale 1 carta e não a jogada na batalha.
+- **Larva do Ferrão e da Vespa:** no painel de recuo, a unidade tirada vira Larva de quem venceu.
 
 ## Tela (4.8)
 

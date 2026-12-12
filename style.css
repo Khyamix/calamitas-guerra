@@ -156,3 +156,9 @@ h1{font-size:48px;line-height:1}h2{font-size:26px}h3{font-size:18px;margin:14px 
 #info:empty{display:none}
 .mao-oculta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mao-oculta .verso{width:54px;height:76px;border-radius:6px;border:2px solid #1f1b16}
 .recuo{border:2px solid var(--ferrugem);border-radius:10px;padding:8px 12px;background:#fbf3e9;margin-top:8px}
+
+/* v4.9: adaptações */
+.adapts{display:grid;gap:6px}
+.adapt{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px dashed var(--suave);border-radius:8px;padding:6px 10px;font-size:13.5px}
+.adapt.tenho{border-style:solid;border-color:var(--ferrugem);background:#fbf3e9}
+.adapt .custo{background:var(--tinta);color:#fff;border-radius:6px;padding:0 6px;font-size:12px}

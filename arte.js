@@ -31,6 +31,7 @@ export const ICONES = {
   colher: svg('0 0 24 24', '<path d="M4 20C4 10 10 4 20 4c0 10-6 16-16 16z" fill="#5fa33f"/><path d="M5 19 15 9" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>'),
   recrutar: svg('0 0 24 24', '<path d="M6 2v20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 3h12l-3 4 3 4H7z" fill="#8f3f1e"/>'),
   marchar: svg('0 0 24 24', '<g fill="currentColor"><ellipse cx="7" cy="15" rx="2.6" ry="4"/><circle cx="5.5" cy="9.2" r="1.1"/><circle cx="7.4" cy="8.6" r="1"/><circle cx="9.2" cy="9.4" r="1"/><ellipse cx="16" cy="9" rx="2.6" ry="4"/><circle cx="14.5" cy="3.2" r="1.1"/><circle cx="16.4" cy="2.6" r="1"/><circle cx="18.2" cy="3.4" r="1"/></g>'),
+  evoluir: svg('0 0 24 24', '<path d="M12 21V9" stroke="#5fa33f" stroke-width="2" stroke-linecap="round"/><path d="M12 13c-4 0-7-2-7-6 4 0 7 2 7 6zM12 10c0-4 3-7 7-7 0 4-3 7-7 7z" fill="#5fa33f"/><path d="M8 21h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   batalha: svg('0 0 24 24', '<path d="M4 3l9 9M20 3l-9 9M3 6l3-3M21 6l-3-3M7 14l-3 3 3 3 3-3M17 14l3 3-3 3-3-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>'),
 };
 export const icone = (nome) => ICONES[nome] || '';
