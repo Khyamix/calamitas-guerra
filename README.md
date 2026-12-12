@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.18)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.19)
 
-Mesa online para testar a versão 4.18 do board game, "a Vida é tudo".
+Mesa online para testar a versão 4.19 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,13 @@ Mesa online para testar a versão 4.18 do board game, "a Vida é tudo".
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Limites e Recrutar (4.19)
+
+- Limite por região: 4 unidades de cada nação (6 na própria capital), bloqueado de verdade na marcha, no recrutamento, no Enxamear, na Eclosão e no recuo.
+- Ninhada automática: na primavera, Concluir Recrutar dá 1 Recruta grátis.
+- Comprar trava o turno em Recrutar (nem colher nem mover depois); mover trava o turno em Marchar. "Mover livre" libera as travas para correções.
+- Tecelã: ao concluir a Marcha, toda Tecelã arma teia onde estiver (a seção Marchar mostra onde).
 
 ## Mamíferos e 4 jogadores (4.18)
 

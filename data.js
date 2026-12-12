@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.18',
+  versao: '4.19',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -65,6 +65,7 @@ window.GUERRA = {
   saqueChefe: 3,
   // batalha
   // território: Tributo no fim da estação (regiões dominadas, vivas, não colhidas) e Apoio na defesa
+  limiteRegiao: 4, limiteCapital: 6, // unidades de uma nação por região (a própria capital aceita 6)
   tetoTributo: 3, apoioMax: 2, flancoMax: 2, // flanco: +1 por região de origem do ataque além da primeira
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
   pilhagemAtacante: 2, // o atacante vencedor pega isto da reserva do perdedor
@@ -139,7 +140,7 @@ window.GUERRA = {
       traco: 'Teias: quem entra numa região com teia sua perde 1 unidade de força 1 ou 2, à escolha dele, e a teia se desfaz. Unidades de força 3 ou mais rasgam a teia: se só elas entraram, ninguém morre. No máximo 3 teias.',
       acao: { nome: 'Tecer', custo: 1, texto: 'Pague 1 Vida e ponha 1 teia numa região que você domina ou onde tem unidade, sem inimigos e sem teia.', vazio: 'Nenhuma região possível (ou já há teias demais).', nota: 'põe 1 teia lá' },
       unidades: [
-        { tipo: 'tecela', nome: 'Tecelã', forca: 1, custo: 2, rot: 'Te', texto: 'Ao fim da sua Marcha, põe 1 teia grátis na região onde parou, se não houver teia nem inimigos (respeitando o máximo).' },
+        { tipo: 'tecela', nome: 'Tecelã', forca: 1, custo: 2, rot: 'Te', texto: 'Sempre que você conclui uma Marcha, cada Tecelã põe 1 teia grátis onde está, se não houver teia nem inimigos (respeitando o máximo).' },
         { tipo: 'escorpiao', nome: 'Escorpião', forca: 3, custo: 4, rot: 'E', texto: 'Se vencer, quem perdeu não recupera carta (veneno).' },
       ],
       adaptacoes: [
