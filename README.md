@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.11)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.13)
 
-Mesa online para testar a versão 4.11 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
+Mesa online para testar a versão 4.13 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
 
 ## Como jogar
 
@@ -17,6 +17,12 @@ Mesa online para testar a versão 4.11 do board game, "a Vida é tudo" (Insetos 
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Tela, capital e inverno (4.12–4.13)
+
+- Coluna do meio: só as ações do turno. Coluna da direita: resumo, nação, contadores e as cartas (botões Minhas cartas / Adversário; numa batalha em que você precisa escolher, abre nas suas cartas).
+- Capital no Colher (`capitalColher` em `data.js`): Crustáceos colhem 2 da capital, Insetos 1. Sem renda passiva.
+- Turnos por estação (`turnosPorEstacao`): 4, 4, 4 e 2 no inverno.
 
 ## Vez e capital (4.10)
 

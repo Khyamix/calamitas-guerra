@@ -1,6 +1,6 @@
 import { lojaLocal, lojaFirebase, APAGAR } from './store.js';
-import { gerarMapa, geometria } from './mapa.js?v=15';
-import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta } from './arte.js?v=15';
+import { gerarMapa, geometria } from './mapa.js?v=17';
+import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta } from './arte.js?v=17';
 
 const G = window.GUERRA;
 const LUGARES = Object.keys(G.nacoes);
@@ -13,7 +13,7 @@ const rnd = () => Math.random().toString(36).slice(2, 8);
 let batSel = { r: 0, atk: '' }; let livre = false;
 const jaMoveu = (l) => Object.keys(S.marcha || {}).some((id) => S.pecas[id] && S.pecas[id].dono === l);
 let loja = null; let cod = null; let S = null; let P = null; let meuLugar = null;
-let desligar = []; let desligarPriv = null; let arrastando = null; let aba = 'acoes';
+let desligar = []; let desligarPriv = null; let arrastando = null; let aba = 'minhas';
 let selColher = new Set();
 
 // ---------- utilidades ----------
@@ -27,6 +27,7 @@ function vizinhos(id) { const k = cod + ':' + (S && S.criado); if (vizCache.chav
 const uidDe = (lugar) => (loja.modo === 'local' ? 'local-' + lugar : loja.uid);
 const lugaresQuePosso = () => (loja.modo === 'local' ? LUGARES : (meuLugar ? [meuLugar] : []));
 const ocupados = () => LUGARES.filter((l) => S && S.lugares && S.lugares[l]);
+const turnosEst = () => G.turnosPorEstacao[Math.min((S && S.estacao) || 0, 3)];
 const est = () => Math.min((S && S.estacao) || 0, 3);
 const todosTipos = () => {
   const m = {}; G.comuns.forEach((u) => { m[u.tipo] = u; }); m[G.rebelde.tipo] = G.rebelde; m[G.chefe.tipo] = G.chefe;
@@ -91,6 +92,7 @@ function estadoInicial() {
 const privadoInicial = () => ({ escolhida: '' });
 
 async function mudar(patch, msg) {
+  if (patch.__renda) { msg = (msg || '') + ' Capital: +' + patch.__renda + ' Vida.'; } delete patch.__renda;
   if (msg) {
     const t = Date.now(); patch['log.' + t + '_' + rnd()] = { t, m: msg };
     const chaves = Object.keys((S && S.log) || {}).sort();
@@ -198,8 +200,8 @@ function renderInfo() {
   const l = meuLugar; const j = S.jog[l] || {};
   el.innerHTML = htmlResumo(l) + htmlNacao(l) + `
     <div class="conts"><div class="cont"><span>Reserva de Vida</span><button class="btn mini" data-acao="soma" data-c="reserva" data-d="-1" aria-label="menos">−</button><strong>${j.reserva || 0}</strong><button class="btn mini" data-acao="soma" data-c="reserva" data-d="1" aria-label="mais">+</button></div>
-    <div class="cont"><span>Turnos</span><button class="btn mini" data-acao="soma" data-c="turnos" data-d="-1" aria-label="menos">−</button><strong>${j.turnos || 0}/${G.turnosPorEstacao}</strong><button class="btn mini" data-acao="soma" data-c="turnos" data-d="1" aria-label="mais">+</button></div></div>
-    <p class="nota">Os contadores servem só para corrigir erros.</p>`;
+    <div class="cont"><span>Turnos</span><button class="btn mini" data-acao="soma" data-c="turnos" data-d="-1" aria-label="menos">−</button><strong>${j.turnos || 0}/${turnosEst()}</strong><button class="btn mini" data-acao="soma" data-c="turnos" data-d="1" aria-label="mais">+</button></div></div>
+    <p class="nota">Os contadores servem só para corrigir erros.</p>` + htmlCartasBloco();
 }
 function renderLivre() { const b = $('#btn-livre'); if (b) { b.classList.toggle('on', livre); b.textContent = livre ? 'Mover livre: ligado (correção)' : 'Mover livre: desligado'; } }
 function render() { if (!S) return; renderLivre(); renderInfo(); renderTopo(); renderMapa(); renderPainel(); renderBatalha(); renderLog(); }
@@ -212,8 +214,8 @@ function renderTopo() {
   $('#est-efeito').innerHTML = `<strong>Placar:</strong> ${LUGARES.map((l) => `<span style="color:${G.nacoes[l].cor};font-weight:700">${esc(NOMES[l])} ${pontos(l)}</span>`).join(' · ')}
     · <strong>Vida do mapa:</strong> ${vm} (o mundo morre com ${lim} ou menos) · <strong>Fim da estação:</strong> ${esc(x.fim)}`;
   const v = S.fim ? null : daVez();
-  $('#vez').innerHTML = S.fim ? '' : v ? `<span class="vez-ficha" style="--cor:${G.nacoes[v].cor}">${glifo(v)}</span>Vez de <strong style="color:${G.nacoes[v].cor}">${esc(NOMES[v])}</strong> · turno ${((S.jog[v] || {}).turnos || 0) + 1} de ${G.turnosPorEstacao}${v === meuLugar ? ' <b class="sua">sua vez</b>' : ''}`
-    : '<strong>Todos fizeram os 4 turnos:</strong> encerre a estação.';
+  $('#vez').innerHTML = S.fim ? '' : v ? `<span class="vez-ficha" style="--cor:${G.nacoes[v].cor}">${glifo(v)}</span>Vez de <strong style="color:${G.nacoes[v].cor}">${esc(NOMES[v])}</strong> · turno ${((S.jog[v] || {}).turnos || 0) + 1} de ${turnosEst()}${v === meuLugar ? ' <b class="sua">sua vez</b>' : ''}`
+    : '<strong>Todos fizeram os turnos da estação:</strong> encerre-a.';
   $('#lugar').innerHTML = loja.modo === 'local'
     ? `Jogando como <strong style="color:${G.nacoes[meuLugar || LUGARES[0]].cor}">${esc(quem())}</strong> <button class="btn mini" data-acao="trocar-lugar">Trocar de lado</button>`
     : (meuLugar ? `Você joga com <strong style="color:${G.nacoes[meuLugar].cor}">${esc(quem())}</strong>` : 'Escolha um lado no painel');
@@ -232,7 +234,7 @@ function renderMapa() {
   }
   REG().forEach((r) => {
     const v = vidaR(r.id); const el = mapa.querySelector(`[data-vida="${r.id}"]`);
-    if (r.capital) { el.innerHTML = '<span class="rende">' + folha(true) + 'rende 1</span>'; return; }
+    if (r.capital) { el.innerHTML = '<span class="rende">' + folha(true) + 'rende ' + ((G.nacoes[r.capital] || {}).capitalColher || 1) + ' ao colher' + '</span>'; return; }
     const hx = mapa.querySelector(`.hex[data-r="${r.id}"]`); hx.classList.toggle('morta', v === 0);
     const dn = dono(r.id); const dm = mapa.querySelector(`[data-dom="${r.id}"]`);
     if (dm.dataset.d !== dn) { dm.dataset.d = dn; dm.innerHTML = dn ? `<button class="bandeira" data-acao="dom-limpar" data-r="${r.id}" style="--cor:${G.nacoes[dn].cor}" title="Região de ${esc(NOMES[dn])} (clique para tirar o domínio, só para corrigir)">${glifo(dn)}</button>` : ''; hx.style.setProperty('--dom', dn ? G.nacoes[dn].cor : 'transparent'); hx.classList.toggle('dominada', !!dn); }
@@ -313,13 +315,15 @@ function renderPainel() {
     }).join('') + '<p class="nota">“Assumir” serve para quando você reabre a mesa em outro navegador.</p>';
     return;
   }
-  const abas = [['acoes', 'Ações'], ['cartas', 'Minhas cartas'], ['adv', 'Adversário']];
-  pn.innerHTML = `<div class="abas">${abas.map(([k, t]) => `<button class="aba${aba === k ? ' on' : ''}" data-acao="aba" data-a="${k}">${t}</button>`).join('')}</div><div id="aba-corpo"></div>`;
-  const corpo = $('#aba-corpo');
-  if (aba === 'acoes') corpo.innerHTML = htmlAcoes();
-  else if (aba === 'cartas') corpo.innerHTML = htmlCartas(meuLugar, true);
-  else corpo.innerHTML = LUGARES.filter((l) => l !== meuLugar).map((l) => { const us = Object.keys((S.jog[l] || {}).usadas || {}).length; const tot = G.nacoes[l].cartas.length;
-    return htmlNacao(l) + `<div class="mao-oculta" style="--cor:${G.nacoes[l].cor}">${Array.from({ length: tot - us }, () => `<div class="verso">${glifo(l)}</div>`).join('')}</div><p class="nota"><strong>${tot - us} de ${tot} cartas na mão.</strong> Quais são fica em segredo: é o blefe.</p>`; }).join('');
+  pn.innerHTML = '<h2 class="titulo-col">Ações do turno</h2>' + htmlAcoes();
+}
+function htmlCartasBloco() {
+  const b = S.batalha || {}; const devo = b.ativa && participantes(b).includes(meuLugar) && !(b.escolheu || {})[meuLugar];
+  const ver = devo ? 'minhas' : aba;
+  const adv = () => LUGARES.filter((l) => l !== meuLugar).map((l) => { const us = Object.keys((S.jog[l] || {}).usadas || {}).length; const tot = G.nacoes[l].cartas.length;
+    return `<p class="hab"><strong style="color:${G.nacoes[l].cor}">${esc(NOMES[l])}</strong></p><div class="mao-oculta" style="--cor:${G.nacoes[l].cor}">${Array.from({ length: tot - us }, () => `<div class="verso">${glifo(l)}</div>`).join('')}</div><p class="nota"><strong>${tot - us} de ${tot} cartas na mão.</strong> Quais são fica em segredo: é o blefe.</p>`; }).join('');
+  return `<div class="cartas-bloco"><div class="abas"><button class="aba${ver === 'minhas' ? ' on' : ''}" data-acao="aba" data-a="minhas">Minhas cartas</button><button class="aba${ver === 'adv' ? ' on' : ''}" data-acao="aba" data-a="adv">Adversário</button></div>
+    ${ver === 'adv' ? adv() + LUGARES.filter((l) => l !== meuLugar).map((l) => `<details class="det-nacao"><summary>Ficha de ${esc(NOMES[l])}</summary>${htmlNacao(l)}</details>`).join('') : htmlCartas(meuLugar, true)}</div>`;
 }
 function htmlNacao(l) {
   const N = G.nacoes[l]; const j = S.jog[l] || {};
@@ -328,7 +332,7 @@ function htmlNacao(l) {
     <p class="hab"><strong>Ação própria — ${esc(N.acao.nome)}:</strong> ${esc(N.acao.texto)}</p>
     <p class="hab">${N.unidades.map((u) => `<strong>${esc(u.nome)}</strong> (força ${u.forca}${u.custo ? ', custo ' + u.custo : ''}): ${esc(u.texto)}`).join('<br>')}</p>
     ${(N.adaptacoes || []).some((x) => tem(l, x.id)) ? `<p class="hab"><strong>Adaptações:</strong> ${N.adaptacoes.filter((x) => tem(l, x.id)).map((x) => `<strong>${esc(x.nome)}</strong> (${esc(x.texto)})`).join(' · ')}</p>` : ''}
-    <p class="hab"><strong>Regiões dominadas:</strong> ${dominadas(l).length - 1} · <strong>Tributo no fim da estação:</strong> +${tributoPrevisto(l)} (teto ${G.tetoTributo}) · <strong>Unidades em campo:</strong> ${unidadesDe(l)}/${limiteDe(l)} · <strong>Reserva:</strong> ${j.reserva || 0} Vida · <strong>Turnos nesta estação:</strong> ${j.turnos || 0}/${G.turnosPorEstacao} · <strong>Pontos:</strong> ${pontos(l)}</p></div>`;
+    <p class="hab"><strong>Regiões dominadas:</strong> ${dominadas(l).length - 1} · <strong>Tributo no fim da estação:</strong> +${tributoPrevisto(l)} (teto ${G.tetoTributo}) · <strong>Unidades em campo:</strong> ${unidadesDe(l)}/${limiteDe(l)} · <strong>Reserva:</strong> ${j.reserva || 0} Vida · <strong>Turnos nesta estação:</strong> ${j.turnos || 0}/${turnosEst()} · <strong>Pontos:</strong> ${pontos(l)}</p></div>`;
 }
 function alvosAcao(l) {
   const N = G.nacoes[l];
@@ -359,7 +363,7 @@ function disputadas(l) {
 }
 function htmlResumo(l) {
   const N = G.nacoes[l]; const j = S.jog[l] || {}; const e = est(); const r = j.reserva || 0; const v = S.fim ? null : daVez();
-  const melhor = controladas(l).filter((id) => !regiao(id).capital && vidaR(id) > 0).map((id) => Math.min(N.colheita, vidaR(id))).sort((a, b) => b - a).slice(0, G.regioesColher[e]).reduce((s, x) => s + x, 0) + (controladas(l).includes(capitalDe(l)) ? 1 : 0);
+  const melhor = controladas(l).filter((id) => !regiao(id).capital && vidaR(id) > 0).map((id) => Math.min(N.colheita, vidaR(id))).sort((a, b) => b - a).slice(0, G.regioesColher[e]).reduce((s, x) => s + x, 0) + (controladas(l).includes(capitalDe(l)) ? (N.capitalColher || 1) : 0);
   const custos = G.comuns.concat(N.unidades).filter((u) => u.custo); const barata = Math.min(...custos.map((u) => u.custo));
   const vaga = limiteDe(l) - unidadesDe(l); const alvos = alvosAcao(l).length;
   const ok = (b) => (b ? 'ok' : 'nao');
@@ -373,7 +377,7 @@ function htmlResumo(l) {
   if (falta.length === (N.adaptacoes || []).length && falta.length) linhas.push([ok(falta.some((x) => r >= x.custo)), icone('evoluir'), 'Evoluir', falta.map((x) => x.nome + ' (' + x.custo + ')').join(' · ')]);
   if (capitalOcupada(l)) linhas.splice(1, 1, [portas(l).length ? 'ok' : 'nao', icone('recrutar'), 'Recrutar', portas(l).length ? 'capital ocupada: nasce numa vizinha sua (' + portas(l).join(', ') + ')' : 'capital ocupada e nenhuma vizinha sua: impossível']);
   const t = j.turnos || 0;
-  const topo = S.fim ? 'Fim do jogo.' : t >= G.turnosPorEstacao ? 'Você já fez os 4 turnos desta estação.' : v === l ? `<strong>Sua vez</strong> · turno ${t + 1} de ${G.turnosPorEstacao}. Escolha 1 ação:` : `Vez de <strong>${esc(NOMES[v] || '—')}</strong>. Seu próximo turno é o ${t + 1} de ${G.turnosPorEstacao}. Opções:`;
+  const topo = S.fim ? 'Fim do jogo.' : t >= turnosEst() ? 'Você já fez todos os turnos desta estação.' : v === l ? `<strong>Sua vez</strong> · turno ${t + 1} de ${turnosEst()}. Escolha 1 ação:` : `Vez de <strong>${esc(NOMES[v] || '—')}</strong>. Seu próximo turno é o ${t + 1} de ${turnosEst()}. Opções:`;
   return `<div class="resumo${v === l ? ' minha' : ''}" style="--cor:${N.cor}"><p>${topo}</p><ul>${linhas.map(([c, ic, nome, txt]) => `<li class="${c}">${ic}<strong>${esc(nome)}</strong><span>${txt}</span></li>`).join('')}</ul>
     <p class="nota">Fim da estação: Tributo de +${tributoPrevisto(l)} (regiões suas vivas que ninguém colheu, teto ${G.tetoTributo}). Batalhar não gasta turno: acontece quando você marcha para onde há inimigos ou para região de outra nação.</p></div>`;
 }
@@ -382,11 +386,11 @@ function htmlAcoes() {
   const minhas = controladas(l).filter((id) => !regiao(id).capital && vidaR(id) > 0);
   [...selColher].forEach((id) => { if (!minhas.includes(id)) selColher.delete(id); });
   const max = G.regioesColher[e]; const temCapital = controladas(l).includes(capitalDe(l));
-  const ganho = [...selColher].reduce((s, id) => s + Math.min(N.colheita, vidaR(id)), 0) + (temCapital ? 1 : 0);
+  const ganho = [...selColher].reduce((s, id) => s + Math.min(N.colheita, vidaR(id)), 0) + (temCapital ? (N.capitalColher || 1) : 0);
   return `
-    ${(j.turnos || 0) >= G.turnosPorEstacao ? '<p class="nota"><strong>Você já fez os 4 turnos desta estação.</strong></p>' : ''}
+    ${(j.turnos || 0) >= turnosEst() ? '<p class="nota"><strong>Você já fez todos os turnos desta estação.</strong></p>' : ''}
     <div class="secao"><div class="sec-topo"><strong>${icone('colher')}Colher</strong></div>
-      <p>Escolha até ${max} regiões onde você tem unidades${N.colheita > 1 ? ' (Praga: 2 fichas de cada)' : ''}. A capital rende +1 sozinha. Região colhida não paga Tributo nesta estação.</p>
+      <p>Escolha até ${max} regiões onde você tem unidades${N.colheita > 1 ? ' (Praga: 2 fichas de cada)' : ''}. A capital rende +${N.capitalColher || 1} sozinha. Região colhida não paga Tributo nesta estação.</p>
       <div class="marcs">${minhas.length ? minhas.map((id) => `<button class="marc${selColher.has(id) ? ' tirado sel' : ''}" data-acao="sel-colher" data-r="${id}"><b>${id}</b> ${esc(regiao(id).nome)} · ${vidaR(id)} Vida</button>`).join('') : '<span class="nota">Nenhuma região com unidades suas e Vida fora da capital.</span>'}</div>
       <div class="linha-btn"><button class="btn" data-acao="colher">Colher (+${ganho} Vida)</button></div></div>
     <div class="secao"><div class="sec-topo"><strong>${icone('recrutar')}Recrutar</strong></div>
@@ -512,21 +516,24 @@ function daVez() {
   const sent = LUGARES.filter((l) => S.lugares[l]); const lst = loja.modo === 'local' || !sent.length ? LUGARES : sent;
   const abre = LUGARES[est() % LUGARES.length]; const ordem = LUGARES.slice(LUGARES.indexOf(abre)).concat(LUGARES.slice(0, LUGARES.indexOf(abre))).filter((l) => lst.includes(l));
   const t = (l) => (S.jog[l] || {}).turnos || 0; const min = Math.min(...ordem.map(t));
-  if (min >= G.turnosPorEstacao) return null;
+  if (min >= turnosEst()) return null;
   return ordem.find((l) => t(l) === min);
 }
-const fimDeTurno = (patch, l) => { patch.marcha = {}; patch.lutas = {}; patch.marchaBat = false; patch['jog.' + l + '.turnos'] = ((S.jog[l] || {}).turnos || 0) + 1; return patch; };
+const fimDeTurno = (patch, l) => {
+  patch.marcha = {}; patch.lutas = {}; patch.marchaBat = false; patch['jog.' + l + '.turnos'] = ((S.jog[l] || {}).turnos || 0) + 1;
+  return patch;
+};
 function spawn(patch, t, dono, rid, n = 1) {
   const c = centro(rid); const ja = unidadesEm(rid).length + Object.entries(patch).filter(([k, v]) => /^pecas\.[^.]+$/.test(k) && v && v.t && regiaoDe(v) === Number(rid)).length;
   for (let i = 0; i < n; i++) { const s = SLOTS[(ja + i) % SLOTS.length]; patch['pecas.' + t.slice(0, 2) + rnd()] = { t, dono, x: c.x + s[0], y: c.y + s[1] }; }
 }
 async function acao(a, d) {
   const l = meuLugar; const j = l && S.jog[l]; const N = l && G.nacoes[l];
-  if (['colher', 'comprar', 'fim-recrutar', 'marchar', 'acao-nacao', 'evoluir'].includes(a) && l && !livre && daVez() !== l) { aviso(daVez() ? 'Não é a sua vez: agora é de ' + NOMES[daVez()] + '. (Para corrigir algo, ligue "Mover livre".)' : 'Todos já fizeram os 4 turnos: encerre a estação.'); return; }
+  if (['colher', 'comprar', 'fim-recrutar', 'marchar', 'acao-nacao', 'evoluir'].includes(a) && l && !livre && daVez() !== l) { aviso(daVez() ? 'Não é a sua vez: agora é de ' + NOMES[daVez()] + '. (Para corrigir algo, ligue "Mover livre".)' : 'Todos já fizeram os turnos da estação: encerre-a.'); return; }
   if ((['comprar', 'fim-recrutar'].includes(a) || (a === 'gratis' && d.t === 'recruta')) && l && capitalOcupada(l) && !portas(l).length) { aviso('Sua capital está ocupada e você não domina nenhuma vizinha livre dela: não há onde recrutar.'); return; }
   if (['colher', 'comprar', 'gratis', 'fim-recrutar', 'acao-nacao', 'evoluir'].includes(a) && l && jaMoveu(l)) { aviso('Você já moveu unidades neste turno. Clique em Concluir Marcha, ou volte as unidades com "Mover livre" se foi engano.'); return; }
   switch (a) {
-    case 'aba': aba = d.a; renderPainel(); break;
+    case 'aba': aba = d.a; renderInfo(); break;
     case 'sentar': await sentar(d.l, !!d.forcar); break;
     case 'trocar-lugar': await sentar(LUGARES[(LUGARES.indexOf(meuLugar) + 1) % LUGARES.length]); break;
     case 'vida': { const atual = vidaR(d.r); const v = Number(d.v); const novo = atual === v ? v - 1 : v; await mudar({ ['vida.r' + d.r]: novo }, quem() + ': Vida da região ' + d.r + ' → ' + novo + (novo === 0 ? ' (morreu)' : '') + '.'); break; }
@@ -535,7 +542,7 @@ async function acao(a, d) {
     case 'colher': {
       const patch = {}; let ganho = 0; const partes = [];
       [...selColher].forEach((id) => { const v = vidaR(id); const tira = Math.min(N.colheita, v); ganho += tira; patch['vida.r' + id] = v - tira; patch['colhidas.r' + id] = true; partes.push(id + (v - tira === 0 ? ' (morreu)' : '')); });
-      if (controladas(l).includes(capitalDe(l))) { ganho += 1; partes.push('capital'); }
+      if (controladas(l).includes(capitalDe(l))) { const cg = N.capitalColher || 1; ganho += cg; partes.push('capital +' + cg); }
       patch['jog.' + l + '.reserva'] = (j.reserva || 0) + ganho; fimDeTurno(patch, l); selColher = new Set();
       await mudar(patch, quem() + ' colheu ' + ganho + ' de Vida (' + (partes.join(', ') || 'nada') + ').'); break;
     }
@@ -553,8 +560,9 @@ async function acao(a, d) {
       if (S.recuo) { aviso('Aguarde o recuo de ' + NOMES[S.recuo.lado] + '.'); break; }
       const cont = disputadas(l);
       if (cont.length) { const r = iniciarBatalha(cont[0], l); if (!r) break; r[0].marchaBat = true; await mudar(r[0], 'Marcha de ' + quem() + ': ' + r[1] + (cont.length > 1 ? ' Depois ainda há batalha em ' + cont.slice(1).join(', ') + '.' : '')); break; }
-      const patch = fimDeTurno({}, l); let msg = quem() + ' marchou.';
+      const patch = {}; let msg = quem() + ' marchou.';
       if (est() === 3) { if ((j.reserva || 0) < 1) { aviso('No inverno, marchar custa 1 Vida.'); break; } patch['jog.' + l + '.reserva'] = j.reserva - 1; msg += ' Escassez: −1 Vida.'; }
+      fimDeTurno(patch, l);
       await mudar(patch, msg); break;
     }
     case 'acao-nacao': {

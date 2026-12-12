@@ -1,9 +1,9 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.11',
+  versao: '4.13',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
-  turnosPorEstacao: 4,
+  turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
   vidaMax: 4, // Vida máxima de uma região
   mundoFracao: 0.4, // o mundo morre quando a Vida do mapa cai a 40% da inicial (ou menos)
@@ -114,7 +114,7 @@ window.GUERRA = {
     },
     crustaceos: {
       nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capitalNome: 'Cidadela de Tongata', capitalTerreno: 'agua', terrenoFavorito: 'agua', colheita: 1, limiteUnidades: 8,
-      bonusDefesaAgua: 1,
+      bonusDefesaAgua: 1, capitalColher: 2, // a capital rende 2 ao Colher (os Insetos, 1)
       traco: 'Carapaça: +1 de força quando defendem em água ou na capital (a cidadela conta como água).',
       acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim da estação.' },
       unidades: [

@@ -162,3 +162,9 @@ h1{font-size:48px;line-height:1}h2{font-size:26px}h3{font-size:18px;margin:14px 
 .adapt{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px dashed var(--suave);border-radius:8px;padding:6px 10px;font-size:13.5px}
 .adapt.tenho{border-style:solid;border-color:var(--ferrugem);background:#fbf3e9}
 .adapt .custo{background:var(--tinta);color:#fff;border-radius:6px;padding:0 6px;font-size:12px}
+
+/* v4.12: cartas na coluna da direita */
+.titulo-col{margin:0 0 10px;font-size:18px}
+.cartas-bloco{margin-top:14px;border-top:2px solid var(--tinta);padding-top:10px}
+#info .cartas{grid-template-columns:repeat(2,1fr)}
+.det-nacao summary{cursor:pointer;font-weight:700;margin:6px 0}
