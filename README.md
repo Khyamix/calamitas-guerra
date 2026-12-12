@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.19)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.20)
 
-Mesa online para testar a versão 4.19 do board game, "a Vida é tudo".
+Mesa online para testar a versão 4.20 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,11 @@ Mesa online para testar a versão 4.19 do board game, "a Vida é tudo".
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Revisão das nações (4.20)
+
+- Enxame só atacando; Tecelã custa 3; Oportunista +1; Elefante: defendendo e perdendo, ninguém sai.
+- Nações da água (`precisaAgua` em `data.js`): +1 hexágono de água no mapa para cada uma e água a até 2 passos da capital.
 
 ## Limites e Recrutar (4.19)
 

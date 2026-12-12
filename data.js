@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.19',
+  versao: '4.20',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -107,14 +107,14 @@ window.GUERRA = {
       ],
       cartas: [
         { id: 'i1', valor: 0, nome: 'Eclosão', texto: '+1 para cada Larva sua na batalha. Se vencer, ponha 2 Larvas na região, se ela tiver Vida.' },
-        { id: 'i2', valor: 1, nome: 'Enxame', texto: '+1 de força para cada 2 unidades suas na batalha.' },
+        { id: 'i2', valor: 1, nome: 'Enxame', texto: 'Só atacando: +1 de força para cada 2 unidades suas na batalha.' },
         { id: 'i3', valor: 1, nome: 'Devorar', texto: 'Se vencer, tire mais 1 de Vida da região e guarde na reserva.' },
         { id: 'i4', valor: 2, nome: 'Ferrão Venenoso', texto: 'Se vencer, 1 unidade que o perdedor tira vira uma Larva sua.' },
         { id: 'i5', valor: 3, nome: 'Maré de Quitina', texto: 'Só com 3 ou mais unidades suas na batalha; se não, vale 0.' },
       ],
     },
     crustaceos: {
-      nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capitalNome: 'Cidadela de Tongata', capitalTerreno: 'agua', terrenoFavorito: 'agua', colheita: 1, limiteUnidades: 8,
+      nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capitalNome: 'Cidadela de Tongata', capitalTerreno: 'agua', precisaAgua: true, colheita: 1, limiteUnidades: 8,
       bonusDefesaAgua: 1, capitalColher: 2, // a capital rende 2 ao Colher (os Insetos, 1)
       traco: 'Carapaça: +1 de força quando defendem em água ou na capital (a cidadela conta como água).',
       acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim da estação.', vazio: 'Nenhum Guerreiro seu em campo.', nota: 'troca 1 Guerreiro por uma Guarda de Coral em muda (força 0 até o fim da estação)' },
@@ -140,7 +140,7 @@ window.GUERRA = {
       traco: 'Teias: quem entra numa região com teia sua perde 1 unidade de força 1 ou 2, à escolha dele, e a teia se desfaz. Unidades de força 3 ou mais rasgam a teia: se só elas entraram, ninguém morre. No máximo 3 teias.',
       acao: { nome: 'Tecer', custo: 1, texto: 'Pague 1 Vida e ponha 1 teia numa região que você domina ou onde tem unidade, sem inimigos e sem teia.', vazio: 'Nenhuma região possível (ou já há teias demais).', nota: 'põe 1 teia lá' },
       unidades: [
-        { tipo: 'tecela', nome: 'Tecelã', forca: 1, custo: 2, rot: 'Te', texto: 'Sempre que você conclui uma Marcha, cada Tecelã põe 1 teia grátis onde está, se não houver teia nem inimigos (respeitando o máximo).' },
+        { tipo: 'tecela', nome: 'Tecelã', forca: 1, custo: 3, rot: 'Te', texto: 'Sempre que você conclui uma Marcha, cada Tecelã põe 1 teia grátis onde está, se não houver teia nem inimigos (respeitando o máximo).' },
         { tipo: 'escorpiao', nome: 'Escorpião', forca: 3, custo: 4, rot: 'E', texto: 'Se vencer, quem perdeu não recupera carta (veneno).' },
       ],
       adaptacoes: [
@@ -152,7 +152,7 @@ window.GUERRA = {
         { id: 'a1', valor: 0, nome: 'Emboscada', texto: '+3 se o atacante perdeu uma unidade para uma teia nesta região neste turno.' },
         { id: 'a2', valor: 1, nome: 'Fuga pelos Fios', texto: 'Se perder, tira 1 unidade a menos e pode recuar para qualquer região sua.' },
         { id: 'a3', valor: 1, nome: 'Seda Pegajosa', texto: 'Se vencer, quem perdeu não recua: todas as unidades dele na região saem.' },
-        { id: 'a4', valor: 2, nome: 'Oportunista', texto: '+2 se o adversário tem mais Vida na reserva que você.' },
+        { id: 'a4', valor: 2, nome: 'Oportunista', texto: '+1 se o adversário tem mais Vida na reserva que você.' },
         { id: 'a5', valor: 3, nome: 'Lua Cheia', texto: 'Só com teia sua nesta região ou numa vizinha; se não, vale 1.' },
       ],
     },
@@ -162,7 +162,7 @@ window.GUERRA = {
       acao: { nome: 'Pastorear', custo: 0, texto: 'Pegue 1 Vida do banco por uma região sua, sem inimigos, que tenha só 1 de Vida, sem tirar a ficha. Não custa Vida.', vazio: 'Nenhuma região sua com só 1 de Vida.', nota: 'dá +1 Vida do banco sem tirar a ficha' },
       unidades: [
         { tipo: 'lobo', nome: 'Lobo da Matilha', forca: 1, custo: 1, rot: 'Lo', texto: 'Conta como 2 unidades para o Bando.' },
-        { tipo: 'elefante', nome: 'Elefante Matriarca', forca: 3, custo: 4, rot: 'El', texto: 'Quando defende e perde, sai só ele: as outras unidades suas recuam sem ser tiradas.' },
+        { tipo: 'elefante', nome: 'Elefante Matriarca', forca: 3, custo: 4, rot: 'El', texto: 'Quando defende e perde, nenhuma unidade sua sai: todas recuam (a matriarca protege o bando).' },
       ],
       adaptacoes: [
         { id: 'matilha', nome: 'Matilha', custo: 2, texto: 'Cada compra de Lobo traz 2 Lobos.' },

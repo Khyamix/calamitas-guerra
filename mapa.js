@@ -33,7 +33,17 @@ export function gerarMapa(G, lugares, rnd = Math.random) {
     const donos = embaralha(lugares, rnd); // qual nação fica em qual capital
     const capDe = Object.fromEntries(capIds.map((id, i) => [id, donos[i]]));
     const livres = cel.filter((x) => !capDe[x.id]);
-    const tiles = sorteiaPilha(G.pilha, livres.length, rnd);
+    // nações que precisam de água: 1 hexágono de água a mais no mapa para cada uma
+    const extra = Math.min(lugares.filter((l) => G.nacoes[l].precisaAgua).length, livres.length);
+    let tiles = sorteiaPilha(G.pilha, livres.length, rnd);
+    const aguasSobra = embaralha(G.pilha.filter((t) => t.terreno === 'agua' && !tiles.includes(t)), rnd);
+    for (let k = 0; k < extra && aguasSobra.length; k++) {
+      // troca um hexágono do terreno mais comum (que não seja água) por uma água
+      const cont = {}; tiles.forEach((t) => { if (t.terreno !== 'agua') cont[t.terreno] = (cont[t.terreno] || 0) + 1; });
+      const alvo = Object.keys(cont).sort((x, y) => cont[y] - cont[x] || rnd() - 0.5)[0]; if (!alvo) break;
+      const i = tiles.findIndex((t) => t.terreno === alvo); tiles[i] = aguasSobra.pop();
+    }
+    tiles = embaralha(tiles, rnd);
     const regioes = cel.map((x) => {
       const base = { id: x.id, left: x.left, top: x.top };
       if (capDe[x.id]) { const N = G.nacoes[capDe[x.id]]; return Object.assign(base, { nome: N.capitalNome, terreno: N.capitalTerreno, capital: capDe[x.id], vida: 3 }); }
@@ -43,7 +53,7 @@ export function gerarMapa(G, lugares, rnd = Math.random) {
     // nota de justiça: Vida perto de cada capital, terreno de defesa perto, terreno favorito
     const valor = capIds.map((cid) => comuns.reduce((s, r) => s + r.vida * peso(D[cid][r.id]), 0));
     const defesa = capIds.map((cid) => comuns.filter((r) => D[cid][r.id] <= 2 && G.terrenoDefensivo.includes(r.terreno)).length);
-    const favOk = capIds.every((cid) => { const fav = G.nacoes[capDe[cid]].terrenoFavorito; return !fav || comuns.some((r) => r.terreno === fav && D[cid][r.id] <= 2); });
+    const favOk = capIds.every((cid) => { const N = G.nacoes[capDe[cid]]; const fav = N.precisaAgua ? 'agua' : N.terrenoFavorito; return !fav || comuns.some((r) => r.terreno === fav && D[cid][r.id] <= 2); });
     const difV = Math.max(...valor) - Math.min(...valor); const difD = Math.max(...defesa) - Math.min(...defesa);
     // acampamentos: um por capital, à mesma distância dela e mais perto dela que das outras
     let rebeldes = null;

@@ -1,6 +1,6 @@
 import { lojaLocal, lojaFirebase, APAGAR } from './store.js';
-import { gerarMapa, geometria } from './mapa.js?v=23';
-import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta, marcaTeia } from './arte.js?v=23';
+import { gerarMapa, geometria } from './mapa.js?v=24';
+import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta, marcaTeia } from './arte.js?v=24';
 
 const G = window.GUERRA;
 const TODAS = Object.keys(G.nacoes);
@@ -499,7 +499,7 @@ function efeitoCarta(b, lado, c) {
   let m = [0, ''];
   switch (c.id) {
     case 'i1': { const lv = minhas.filter((p) => p.t === 'larva').length; if (lv) m = [lv, 'Larvas']; break; }
-    case 'i2': m = [Math.floor(minhas.length / 2), 'Enxame']; break;
+    case 'i2': if (lado === b.atacante) m = [Math.floor(minhas.length / 2), 'Enxame']; break;
     case 'i5': if (minhas.length < 3) m = [-c.valor, 'menos de 3 unidades']; break;
     case 'c1': if (r.terreno === 'agua' || vizinhos(r.id).some((v) => regiao(v).terreno === 'agua')) m = [2, 'Maré Alta']; break;
     case 'c2': if (lado === b.defensor && minhas.length >= 2) m = [1, 'Muralha']; break;
@@ -508,7 +508,7 @@ function efeitoCarta(b, lado, c) {
     case 'a1': if ((S.pegos || {})['r' + r.id]) m = [3, 'Emboscada']; break;
     case 'm1': if (minhas.length > 2) m = [minhas.length - 2, 'Estouro']; break;
     case 'm2': if (lado === b.atacante) m = [1, 'Uivo']; break;
-    case 'a4': { const out = b.atacante === lado ? b.defensor : b.atacante; if (G.nacoes[out] && ((S.jog[out] || {}).reserva || 0) > ((S.jog[lado] || {}).reserva || 0)) m = [2, 'Oportunista']; break; }
+    case 'a4': { const out = b.atacante === lado ? b.defensor : b.atacante; if (G.nacoes[out] && ((S.jog[out] || {}).reserva || 0) > ((S.jog[lado] || {}).reserva || 0)) m = [1, 'Oportunista']; break; }
     case 'a5': if (!teiaPerto(r.id, lado)) m = [-2, 'sem teia perto']; break;
     case 'r8': m = [minhas.length, 'Grito']; break;
     default: break;
@@ -784,10 +784,10 @@ async function acao(a, d) {
         const qt = unidadesEm(b.regiao).filter((p) => p.dono === perdeu).length;
         if (cv === 'a3') nu = qt;
         const elef = perdeu === b.defensor && !b.vazia ? pecasEm(b.regiao).find(([, p]) => p.dono === perdeu && p.t === 'elefante') : null;
-        if (elef && cv !== 'a3') { patch['pecas.' + elef[0]] = APAGAR; nu = 0; notas.push('Elefante Matriarca: só ela sai, e as outras unidades de ' + NOMES[perdeu] + ' recuam'); }
+        if (elef && cv !== 'a3') { nu = 0; notas.push('Elefante Matriarca: nenhuma unidade de ' + NOMES[perdeu] + ' sai, todas recuam'); }
         const nLarva = G.nacoes[venceu] ? Math.min((cv === 'i4' ? 1 : 0) + (unidadesEm(b.regiao).some((p) => p.dono === venceu && p.t === 'vespa') ? 1 : 0), Math.min(nu, qt)) : 0;
         nu = Math.max(0, nu);
-        if (qt) { patch.recuo = { regiao: b.regiao, lado: perdeu, tirar: Math.min(nu, qt), larvas: nLarva, para: venceu, qualquer: cp === 'a2' }; notas.push(NOMES[perdeu] + ' tira ' + Math.min(nu, qt) + (Math.min(nu, qt) > 1 ? ' unidades' : ' unidade') + (nLarva ? ' (' + nLarva + ' vira' + (nLarva > 1 ? 'm Larvas' : ' Larva') + ' de ' + NOMES[venceu] + ')' : '') + ' e recua o resto pelo painel de recuo'); }
+        if (qt) { patch.recuo = { regiao: b.regiao, lado: perdeu, tirar: Math.min(nu, qt), larvas: nLarva, para: venceu, qualquer: cp === 'a2' }; notas.push(NOMES[perdeu] + (Math.min(nu, qt) === 0 ? ' não perde unidade' : ' tira ' + Math.min(nu, qt) + (Math.min(nu, qt) > 1 ? ' unidades' : ' unidade')) + (nLarva ? ' (' + nLarva + ' vira' + (nLarva > 1 ? 'm Larvas' : ' Larva') + ' de ' + NOMES[venceu] + ')' : '') + ' e recua o resto pelo painel de recuo'); }
         if (unidadesEm(b.regiao).some((p) => p.dono === venceu && p.t === 'escorpiao')) notas.push('Escorpião: ' + NOMES[perdeu] + ' não recupera carta');
         else { patch['jog.' + perdeu + '.recupera'] = { menos: cp || '' }; notas.push(NOMES[perdeu] + ' pode recuperar 1 carta usada' + (cp ? ', menos a desta batalha' : '')); }
       }
