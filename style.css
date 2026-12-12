@@ -143,3 +143,8 @@ h1{font-size:48px;line-height:1}h2{font-size:26px}h3{font-size:18px;margin:14px 
 .bandeira{width:26px;height:26px;border-radius:5px 5px 5px 0;border:2px solid #1f1b16;background:var(--cor);color:#fff;padding:2px;cursor:pointer;display:flex}
 .bandeira svg{width:100%;height:100%}
 .hex.dominada .ht{background:var(--dom);color:#fff;text-shadow:none}
+
+/* v4.6 */
+.linha-reserva{display:flex;gap:10px;align-items:stretch;max-width:100%}.linha-reserva #reserva-zona{flex:1}
+#btn-livre{margin-top:6px}#btn-livre.on{background:var(--ferrugem);color:#fff;border-color:var(--ferrugem)}
+.pt{width:17px;height:17px}

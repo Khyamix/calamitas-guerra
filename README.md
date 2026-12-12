@@ -1,14 +1,14 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.5)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.7)
 
-Mesa online para testar a versão 4.5 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
+Mesa online para testar a versão 4.7 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
 
 ## Como jogar
 
 1. Um jogador clica em **Criar mesa online** e manda o link (**Copiar link da mesa**). Cada um escolhe um lado.
 2. Na aba **Minha vez** ficam as 4 ações. Cada uma conta um turno (4 por estação):
    - **Colher:** marque regiões onde você tem unidades (até 3; 4 no outono) e clique em Colher. A mesa tira a Vida das regiões, soma a da capital e põe tudo na sua reserva.
-   - **Recrutar:** cada compra cobra o custo e põe a unidade na capital. Na primavera há um Recruta grátis. Termine com **Concluir Recrutar**.
-   - **Marchar:** arraste as unidades e clique em **Registrar Marcha** (no inverno, custa 1 Vida).
+   - **Recrutar:** cada compra cobra o custo e põe a unidade na capital (ela sai marchando). Na primavera há um Recruta grátis. Termine com **Concluir Recrutar**.
+   - **Marchar:** cada unidade anda 1 região (para uma vizinha); a mesa recusa passos maiores e bloqueia as outras ações depois que você mexeu. Arraste e clique em **Registrar Marcha**. O botão **Mover livre** desliga a checagem para corrigir erros (recuos de batalha já são 1 região e não precisam dele) (no inverno, custa 1 Vida).
    - **Ação da nação:** clique na região. Enxamear cobra 1 Vida, tira 1 da região e põe 2 Larvas lá. Muda cobra 1 Vida e troca um Guerreiro dali por uma Guarda de Coral em muda (força 0 até o fim da estação).
 3. **Batalha:** escolha a região e quem ataca, depois **Iniciar batalha**. Cada um escolhe a carta na aba **Cartas**. A mesa soma unidades, bônus e carta, calcula os efeitos de força das cartas (Enxame, Maré de Quitina, Maré Alta, Muralha, Golpe da Tamarutaca, Barricada, Grito, Sabotagem) e sugere o vencedor. Ao confirmar, ela tira 1 de Vida da região, paga vitória, pilhagem e saque, aplica Devorar, Recife Vivo, Eclosão e as cartas dos Rebeldes, e tira os Rebeldes vencidos (ou faz eles fugirem). A Tamarutaca e a Armadilha de Sucata tiram a unidade de força 1 sozinhas. Fica com vocês: quem perde escolhe a unidade que sai e para onde recua.
 4. **Mapa:** sorteado a cada mesa nova, com a pilha de 20 hexágonos de `data.js` e um teste de equilíbrio entre as capitais. Arrastar mais de 4 unidades para uma região mostra um aviso.

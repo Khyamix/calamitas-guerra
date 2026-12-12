@@ -1,15 +1,16 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.5',
+  versao: '4.7',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: 4,
-  regioesColher: [3, 3, 4, 3], // por estação (Colheita no outono)
-  limiteMundoPorJogador: 4, // o mundo morre com Vida total do mapa <= isto × jogadores
+  regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
+  vidaMax: 4, // Vida máxima de uma região
+  mundoFracao: 0.4, // o mundo morre quando a Vida do mapa cai a 40% da inicial (ou menos)
   vidaInicialReserva: 2,
   estacoes: [
     { nome: 'Primavera', art: 'a', evento: 'Ninhada', efeito: 'Recrutar dá 1 Recruta grátis a mais.', fim: '+1 de Vida em cada região viva.', recupera: true },
-    { nome: 'Verão', art: 'o', evento: 'Calor', efeito: 'Quem ataca tem +1 de força.', fim: 'Nada se recupera.', recupera: false },
+    { nome: 'Verão', art: 'o', evento: 'Estiagem', efeito: 'Colher pega de até 2 regiões.', fim: 'Nada se recupera.', recupera: false },
     { nome: 'Outono', art: 'o', evento: 'Colheita', efeito: 'Colher pega de até 4 regiões.', fim: '+1 de Vida em cada região viva.', recupera: true },
     { nome: 'Inverno', art: 'o', evento: 'Escassez', efeito: 'Marchar custa 1 Vida.', fim: 'Fim do jogo.', recupera: false },
   ],
@@ -21,27 +22,32 @@ window.GUERRA = {
   mapa: {
     passoX: 150, passoY: 173, desloca: 86, hexL: 196, hexA: 170, // colunas pares descem meio hexágono
     formas: {
-      2: { colunas: [[0, 1], [0, 1, 2], [0, 1], [0, 1, 2], [0, 1]], capitais: [[0, 0], [4, 1]] }, // 12 hexágonos, 10 da pilha
-      3: { colunas: [[0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 2]], capitais: [[0, 0], [2, 2], [3, 0]] }, // 15, 12 da pilha; capitais a 3 passos entre si
-      4: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2]], capitais: [[0, 0], [1, 3], [3, 0], [4, 2]] }, // 17, 13 da pilha; capitais a 3 ou 4 passos
+      2: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2]], capitais: [[0, 0], [4, 0]] }, // 17 hexágonos, 15 da pilha; capitais a 4 passos
+      3: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3]], capitais: [[1, 0], [3, 3], [5, 0]] }, // 21, 18 da pilha; capitais a 4 passos
+      4: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2]], capitais: [[1, 0], [1, 3], [5, 0], [5, 3]] }, // 24, 20 da pilha
     },
     // o sorteio se repete até a Vida perto de cada capital (vizinhos valem 1, a 2 passos valem ½)
     // diferir no máximo 1, os terrenos de defesa perto diferirem no máximo 1
     // e a Vida total do mapa ficar a até 2 da média da pilha
-    equilibrio: { vidaPerto: 1, defesaPerto: 1, vidaTotal: 2, tentativas: 500 },
+    equilibrio: { vidaPerto: 1, defesaPerto: 1, vidaTotal: 2, tentativas: 1500 },
   },
   // pilha de hexágonos: 4 de cada terreno; o sorteio pega os terrenos por igual
-  pilha: [
-    { nome: 'Floresta Tropical', terreno: 'floresta', vida: 3 }, { nome: 'Bosque Tranquilo', terreno: 'floresta', vida: 3 },
-    { nome: 'Mata dos Esporos', terreno: 'floresta', vida: 2 }, { nome: 'Selva de Fungos', terreno: 'floresta', vida: 2 },
-    { nome: 'Manguezal', terreno: 'agua', vida: 3 }, { nome: 'Recife', terreno: 'agua', vida: 3 },
-    { nome: 'Delta Salobro', terreno: 'agua', vida: 2 }, { nome: 'Lago Turvo', terreno: 'agua', vida: 1 },
-    { nome: 'Ruínas Reconstruídas', terreno: 'cidade', vida: 3 }, { nome: 'Vila dos Expulsos', terreno: 'cidade', vida: 2 },
-    { nome: 'Porto Antigo', terreno: 'cidade', vida: 2 }, { nome: 'Torre do Relógio', terreno: 'cidade', vida: 1 },
-    { nome: 'Pedra Solar', terreno: 'ruina', vida: 2 }, { nome: 'Mercado Negro', terreno: 'ruina', vida: 2 },
-    { nome: 'Zona Radioativa', terreno: 'ruina', vida: 1 }, { nome: 'Ferro-Velho', terreno: 'ruina', vida: 1 },
-    { nome: 'Oásis Partido', terreno: 'deserto', vida: 2 }, { nome: 'Desfiladeiro', terreno: 'deserto', vida: 1 },
-    { nome: 'Terra dos Ventos', terreno: 'deserto', vida: 1 }, { nome: 'Dunas de Vidro', terreno: 'deserto', vida: 1 },
+  pilha: [ // 6 de cada terreno, Vida de 1 a 4
+    { nome: 'Floresta Tropical', terreno: 'floresta', vida: 4 }, { nome: 'Bosque Tranquilo', terreno: 'floresta', vida: 4 },
+    { nome: 'Mata dos Esporos', terreno: 'floresta', vida: 3 }, { nome: 'Selva de Fungos', terreno: 'floresta', vida: 3 },
+    { nome: 'Floresta de Musgo', terreno: 'floresta', vida: 2 }, { nome: 'Bosque das Cigarras', terreno: 'floresta', vida: 2 },
+    { nome: 'Manguezal', terreno: 'agua', vida: 4 }, { nome: 'Recife', terreno: 'agua', vida: 3 },
+    { nome: 'Delta Salobro', terreno: 'agua', vida: 3 }, { nome: 'Lagoa Salgada', terreno: 'agua', vida: 2 },
+    { nome: 'Corredeira', terreno: 'agua', vida: 2 }, { nome: 'Lago Turvo', terreno: 'agua', vida: 1 },
+    { nome: 'Ruínas Reconstruídas', terreno: 'cidade', vida: 4 }, { nome: 'Vila dos Expulsos', terreno: 'cidade', vida: 3 },
+    { nome: 'Porto Antigo', terreno: 'cidade', vida: 2 }, { nome: 'Bairro Alto', terreno: 'cidade', vida: 2 },
+    { nome: 'Estação Abandonada', terreno: 'cidade', vida: 1 }, { nome: 'Torre do Relógio', terreno: 'cidade', vida: 1 },
+    { nome: 'Pedra Solar', terreno: 'ruina', vida: 3 }, { nome: 'Mercado Negro', terreno: 'ruina', vida: 2 },
+    { nome: 'Usina Partida', terreno: 'ruina', vida: 2 }, { nome: 'Zona Radioativa', terreno: 'ruina', vida: 1 },
+    { nome: 'Ponte Caída', terreno: 'ruina', vida: 1 }, { nome: 'Ferro-Velho', terreno: 'ruina', vida: 1 },
+    { nome: 'Oásis Partido', terreno: 'deserto', vida: 3 }, { nome: 'Salinas', terreno: 'deserto', vida: 2 },
+    { nome: 'Desfiladeiro', terreno: 'deserto', vida: 1 }, { nome: 'Terra dos Ventos', terreno: 'deserto', vida: 1 },
+    { nome: 'Dunas de Vidro', terreno: 'deserto', vida: 1 }, { nome: 'Vale das Ossadas', terreno: 'deserto', vida: 1 },
   ],
   // unidades comuns a todas as nações
   comuns: [
@@ -62,13 +68,15 @@ window.GUERRA = {
   tetoTributo: 3, apoioMax: 2,
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
   pilhagemAtacante: 2, // o atacante vencedor pega isto da reserva do perdedor
-  pilhagemDefensor: 1, // o defensor vencedor pega isto da reserva do atacante
+  pilhagemDefensor: 2, // o defensor vencedor pega isto da reserva do atacante
+  unidadesPerdaAtacante: 2, // atacante que perde tira isto de unidades
+  unidadesPerdaDefensor: 1, // defensor que perde tira isto de unidades
   saqueRebelde: 2, // vencer um acampamento (no lugar da vitória normal)
-  perdaRebelde: 1, // perder para os Rebeldes
+  perdaRebelde: 2, // perder para os Rebeldes (Vida da reserva)
   rebeldesPorPartida: 5,
   rebeldeCartas: [
     { id: 'r1', valor: 3, nome: 'Mercenários', texto: 'Sem efeito.' },
-    { id: 'r2', valor: 2, nome: 'Emboscada no Mercado', texto: 'Se o atacante perder, perde 2 Vida em vez de 1.' },
+    { id: 'r2', valor: 2, nome: 'Emboscada no Mercado', texto: 'Se o atacante perder, tira 1 unidade a mais.' },
     { id: 'r3', valor: 2, nome: 'Armadilha de Sucata', texto: 'Antes da batalha, 1 unidade de força 1 do atacante sai.' },
     { id: 'r4', valor: 1, nome: 'Barricada', texto: '+1 se a região é ruína ou cidade.' },
     { id: 'r5', valor: 1, nome: 'Sabotagem', texto: 'Anula o efeito da carta do atacante (o valor dela continua).' },
