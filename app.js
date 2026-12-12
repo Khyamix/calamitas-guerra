@@ -1,6 +1,6 @@
 import { lojaLocal, lojaFirebase, APAGAR } from './store.js';
-import { gerarMapa, geometria } from './mapa.js?v=13';
-import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta } from './arte.js?v=13';
+import { gerarMapa, geometria } from './mapa.js?v=15';
+import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta } from './arte.js?v=15';
 
 const G = window.GUERRA;
 const LUGARES = Object.keys(G.nacoes);
@@ -52,7 +52,14 @@ const vidaR = (id) => (S.vida || {})['r' + id] ?? 0;
 const dono = (rid) => { const r = regiao(rid); return r && r.capital ? r.capital : ((S.dominio || {})['r' + rid] || ''); };
 const dominadas = (l) => REG().filter((r) => dono(r.id) === l).map((r) => r.id);
 const inimigosEm = (rid, l) => unidadesEm(rid).filter((p) => p.dono !== l);
+// capital ocupada: há unidades de outra nação dentro dela
+let recrutaEm = 0;
+// onde as unidades novas nascem: na capital; se ela estiver ocupada, numa vizinha dominada e sem inimigos
+const portas = (l) => { const c = capitalDe(l); return c ? vizinhos(c).filter((id) => dono(id) === l && !inimigosEm(id, l).length) : []; };
+const ondeNasce = (l) => { if (!capitalOcupada(l)) return capitalDe(l); const ps = portas(l); return ps.includes(recrutaEm) ? recrutaEm : (ps[0] || 0); };
+const capitalOcupada = (l) => { const c = capitalDe(l); return !!c && unidadesEm(c).some((p) => p.dono !== l && G.nacoes[p.dono]); };
 function tributoPrevisto(l) {
+  if (capitalOcupada(l)) return 0;
   const n = dominadas(l).filter((id) => !regiao(id).capital && vidaR(id) > 0 && !(S.colhidas || {})['r' + id] && !inimigosEm(id, l).length).length;
   return Math.min(n, G.tetoTributo);
 }
@@ -153,6 +160,10 @@ async function aoMudar() {
 const participantes = (b) => [b.atacante, b.defensor].filter((l) => l && l !== 'neutro');
 async function reagir() {
   const b = S.batalha || {};
+  const lim = {};
+  Object.entries(S.invasao || {}).forEach(([cap, inv]) => { const c = capitalDe(cap); if (!c || !unidadesEm(c).some((p) => p.dono === inv)) lim['invasao.' + cap] = APAGAR; });
+  if (S.recuo && !b.ativa && lugaresQuePosso().includes(S.recuo.lado) && !unidadesEm(S.recuo.regiao).some((p) => p.dono === S.recuo.lado)) lim.recuo = APAGAR;
+  if (Object.keys(lim).length && lugaresQuePosso().length) { await mudar(lim, lim.recuo ? 'Recuo encerrado: não sobrou unidade de ' + NOMES[S.recuo.lado] + ' na região ' + S.recuo.regiao + '.' : null); return; }
   if (b.ativa && !b.revelar) {
     const parts = participantes(b);
     const quemRevela = lugaresQuePosso().includes(b.atacante) || (!S.lugares[b.atacante] && lugaresQuePosso().includes(b.defensor));
@@ -343,6 +354,7 @@ function iniciarBatalha(rid, atk) {
 // regiões onde a marcha de l criou combate e que ainda não foram resolvidas
 function disputadas(l) {
   return REG().filter((r) => !(S.lutas || {})['r' + r.id] && unidadesEm(r.id).some((p) => p.dono === l)
+    && !(r.capital && (S.invasao || {})[r.capital] === l && !inimigosEm(r.id, l).length)
     && (inimigosEm(r.id, l).length || (dono(r.id) && dono(r.id) !== l && (r.capital || vidaR(r.id) > 0)))).map((r) => r.id);
 }
 function htmlResumo(l) {
@@ -358,7 +370,8 @@ function htmlResumo(l) {
     [ok(r >= N.acao.custo && alvos > 0), glifo(l), N.acao.nome, `custa ${N.acao.custo} Vida · ${alvos ? alvos + (alvos > 1 ? ' regiões possíveis' : ' região possível') : 'nenhuma região possível'}`],
   ];
   const falta = (N.adaptacoes || []).filter((x) => !tem(l, x.id));
-  if (falta.length) linhas.push([ok(falta.some((x) => r >= x.custo)), icone('evoluir'), 'Evoluir', falta.map((x) => x.nome + ' (' + x.custo + ')').join(' · ')]);
+  if (falta.length === (N.adaptacoes || []).length && falta.length) linhas.push([ok(falta.some((x) => r >= x.custo)), icone('evoluir'), 'Evoluir', falta.map((x) => x.nome + ' (' + x.custo + ')').join(' · ')]);
+  if (capitalOcupada(l)) linhas.splice(1, 1, [portas(l).length ? 'ok' : 'nao', icone('recrutar'), 'Recrutar', portas(l).length ? 'capital ocupada: nasce numa vizinha sua (' + portas(l).join(', ') + ')' : 'capital ocupada e nenhuma vizinha sua: impossível']);
   const t = j.turnos || 0;
   const topo = S.fim ? 'Fim do jogo.' : t >= G.turnosPorEstacao ? 'Você já fez os 4 turnos desta estação.' : v === l ? `<strong>Sua vez</strong> · turno ${t + 1} de ${G.turnosPorEstacao}. Escolha 1 ação:` : `Vez de <strong>${esc(NOMES[v] || '—')}</strong>. Seu próximo turno é o ${t + 1} de ${G.turnosPorEstacao}. Opções:`;
   return `<div class="resumo${v === l ? ' minha' : ''}" style="--cor:${N.cor}"><p>${topo}</p><ul>${linhas.map(([c, ic, nome, txt]) => `<li class="${c}">${ic}<strong>${esc(nome)}</strong><span>${txt}</span></li>`).join('')}</ul>
@@ -377,7 +390,7 @@ function htmlAcoes() {
       <div class="marcs">${minhas.length ? minhas.map((id) => `<button class="marc${selColher.has(id) ? ' tirado sel' : ''}" data-acao="sel-colher" data-r="${id}"><b>${id}</b> ${esc(regiao(id).nome)} · ${vidaR(id)} Vida</button>`).join('') : '<span class="nota">Nenhuma região com unidades suas e Vida fora da capital.</span>'}</div>
       <div class="linha-btn"><button class="btn" data-acao="colher">Colher (+${ganho} Vida)</button></div></div>
     <div class="secao"><div class="sec-topo"><strong>${icone('recrutar')}Recrutar</strong></div>
-      <p>Cada compra paga o custo e põe a unidade na capital. Ela sai de lá marchando, 1 região por vez. Limite: 4 por região.</p>
+      ${capitalOcupada(l) ? (portas(l).length ? `<p><strong>Capital ocupada:</strong> as unidades nascem numa vizinha da capital que você domina. Onde:</p><div class="marcs">${portas(l).map((id) => `<button class="marc${ondeNasce(l) === id ? ' sel' : ''}" data-acao="nasce" data-r="${id}"><b>${id}</b> ${esc(regiao(id).nome)}</button>`).join('')}</div>` : '<p><strong>Capital ocupada</strong> e nenhuma vizinha dela é sua: não há onde recrutar.</p>') : '<p>Cada compra paga o custo e põe a unidade na capital. Ela sai de lá marchando, 1 região por vez. Limite: 4 por região.</p>'}
       <div class="marcs">${G.comuns.concat(N.unidades).map((u) => u.custo ? `<button class="marc" data-acao="comprar" data-t="${u.tipo}"><b>${u.custo}</b> ${esc(u.nome)} (força ${u.forca})</button>` : '').join('')}
       ${e === 0 ? '<button class="marc" data-acao="gratis" data-t="recruta"><b>0</b> Recruta grátis (Ninhada)</button>' : ''}</div>
       <div class="linha-btn"><button class="btn" data-acao="fim-recrutar">Concluir Recrutar (conta o turno)</button></div></div>
@@ -391,8 +404,8 @@ function htmlAcoes() {
       <div class="linha-btn">
       ${N.unidades.filter((u) => !u.custo).map((u) => `<button class="btn sec" data-acao="gratis" data-t="${u.tipo}">+ ${esc(u.nome)} (por efeito)</button>`).join('')}</div></div>
     <div class="secao"><div class="sec-topo"><strong>${icone('evoluir')}Evoluir</strong></div>
-      <p>Compre uma Adaptação com Vida: gasta o turno, cada uma uma vez, vale até o fim da partida.</p>
-      <div class="adapts">${(N.adaptacoes || []).map((x) => `<div class="adapt${tem(l, x.id) ? ' tenho' : ''}"><div><strong>${esc(x.nome)}</strong> <span class="custo">${x.custo} Vida</span><br><span>${esc(x.texto)}</span></div>${tem(l, x.id) ? '<span class="tag">adquirida</span>' : `<button class="btn mini" data-acao="evoluir" data-id="${x.id}"${(j.reserva || 0) < x.custo ? ' disabled' : ''}>Evoluir</button>`}</div>`).join('')}</div></div>`;
+      <p>Escolha <strong>1 Adaptação por partida</strong>: paga em Vida, gasta o turno e vale até o fim.</p>
+      <div class="adapts">${(N.adaptacoes || []).map((x) => `<div class="adapt${tem(l, x.id) ? ' tenho' : ''}"><div><strong>${esc(x.nome)}</strong> <span class="custo">${x.custo} Vida</span><br><span>${esc(x.texto)}</span></div>${tem(l, x.id) ? '<span class="tag">escolhida</span>' : (N.adaptacoes.some((y) => tem(l, y.id)) ? '' : `<button class="btn mini" data-acao="evoluir" data-id="${x.id}"${(j.reserva || 0) < x.custo ? ' disabled' : ''}>Evoluir</button>`)}</div>`).join('')}</div></div>`;
 }
 function htmlCartas(l, minhas) {
   const N = G.nacoes[l]; const usadas = (S.jog[l] || {}).usadas || {}; const b = S.batalha || {};
@@ -452,6 +465,7 @@ function htmlRecuo() {
   const destinos = vizinhos(rc.regiao).filter((id) => dono(id) === rc.lado && !inimigosEm(id, rc.lado).length);
   let corpo;
   if (!pode) corpo = `<p>Aguardando ${esc(NOMES[rc.lado])} tirar ${rc.tirar} unidade(s) e recuar.</p>`;
+  else if (!minhas.length) corpo = `<div class="marcs"><button class="marc" data-acao="recuo-ir" data-r="0">Concluir recuo (nenhuma unidade sobrou)</button></div>`;
   else if (rc.tirar > 0) corpo = `<p>Escolha ${rc.tirar === 1 ? 'a unidade' : 'as ' + rc.tirar + ' unidades'} que saem:</p><div class="marcs">${minhas.filter(([, p]) => p.t !== 'guarda' || minhas.every(([, q]) => q.t === 'guarda')).map(([id, p]) => `<button class="marc" data-acao="recuo-tirar" data-id="${id}">${esc(TIPOS[p.t].nome)} (força ${forcaDe(p)})</button>`).join('')}</div>${rc.larvas > 0 ? `<p class="nota">A próxima unidade tirada vira Larva de ${esc(NOMES[rc.para])}.</p>` : ''}${minhas.some(([, p]) => p.t === 'guarda') ? '<p class="nota">A Guarda de Coral só sai se for a única unidade.</p>' : ''}`;
   else if (!minhas.length) corpo = `<div class="marcs"><button class="marc" data-acao="recuo-ir" data-r="0">Concluir (nenhuma unidade sobrou)</button></div>`;
   else corpo = `<p>Recue as ${minhas.length} unidade(s) restantes para uma região vizinha que você domina:</p><div class="marcs">${destinos.map((id) => `<button class="marc" data-acao="recuo-ir" data-r="${id}"><b>${id}</b> ${esc(regiao(id).nome)}</button>`).join('') || '<button class="marc" data-acao="recuo-ir" data-r="0">Não há região sua vizinha: as unidades saem do mapa</button>'}</div>`;
@@ -508,6 +522,8 @@ function spawn(patch, t, dono, rid, n = 1) {
 }
 async function acao(a, d) {
   const l = meuLugar; const j = l && S.jog[l]; const N = l && G.nacoes[l];
+  if (['colher', 'comprar', 'fim-recrutar', 'marchar', 'acao-nacao', 'evoluir'].includes(a) && l && !livre && daVez() !== l) { aviso(daVez() ? 'Não é a sua vez: agora é de ' + NOMES[daVez()] + '. (Para corrigir algo, ligue "Mover livre".)' : 'Todos já fizeram os 4 turnos: encerre a estação.'); return; }
+  if ((['comprar', 'fim-recrutar'].includes(a) || (a === 'gratis' && d.t === 'recruta')) && l && capitalOcupada(l) && !portas(l).length) { aviso('Sua capital está ocupada e você não domina nenhuma vizinha livre dela: não há onde recrutar.'); return; }
   if (['colher', 'comprar', 'gratis', 'fim-recrutar', 'acao-nacao', 'evoluir'].includes(a) && l && jaMoveu(l)) { aviso('Você já moveu unidades neste turno. Clique em Concluir Marcha, ou volte as unidades com "Mover livre" se foi engano.'); return; }
   switch (a) {
     case 'aba': aba = d.a; renderPainel(); break;
@@ -527,10 +543,10 @@ async function acao(a, d) {
       const u = G.comuns.concat(N.unidades).find((x) => x.tipo === d.t);
       if ((j.reserva || 0) < u.custo) { aviso('Vida insuficiente para ' + u.nome + '.'); break; }
       if (!cabe(l, 1)) break;
-      const patch = { ['jog.' + l + '.reserva']: j.reserva - u.custo }; spawn(patch, u.tipo, l, capitalDe(l));
+      const patch = { ['jog.' + l + '.reserva']: j.reserva - u.custo }; spawn(patch, u.tipo, l, ondeNasce(l));
       await mudar(patch, quem() + ' recrutou ' + u.nome + ' (−' + u.custo + ' Vida).'); break;
     }
-    case 'gratis': { if (!cabe(l, 1)) break; const patch = {}; spawn(patch, d.t, l, capitalDe(l)); await mudar(patch, quem() + ' colocou ' + TIPOS[d.t].nome + ' (sem custo).'); break; }
+    case 'gratis': { if (!cabe(l, 1)) break; const patch = {}; spawn(patch, d.t, l, ondeNasce(l) || capitalDe(l)); await mudar(patch, quem() + ' colocou ' + TIPOS[d.t].nome + ' (sem custo).'); break; }
     case 'fim-recrutar': await mudar(fimDeTurno({}, l), quem() + ' concluiu Recrutar.'); break;
     case 'marchar': {
       if ((S.batalha || {}).ativa) { aviso('Termine a batalha primeiro.'); break; }
@@ -581,9 +597,11 @@ async function acao(a, d) {
     }
     case 'evoluir': {
       const ad = (N.adaptacoes || []).find((x) => x.id === d.id); if (!ad || tem(l, ad.id)) break;
+      if ((N.adaptacoes || []).some((x) => tem(l, x.id))) { aviso('Cada nação escolhe só 1 Adaptação por partida.'); break; }
       if ((j.reserva || 0) < ad.custo) { aviso('Vida insuficiente para ' + ad.nome + '.'); break; }
       await mudar(fimDeTurno({ ['jog.' + l + '.reserva']: j.reserva - ad.custo, ['jog.' + l + '.adapt.' + ad.id]: true }, l), quem() + ' evoluiu: ' + ad.nome + ' (−' + ad.custo + ' Vida). ' + ad.texto); break;
     }
+    case 'nasce': recrutaEm = Number(d.r); renderPainel(); break;
     case 'livre': livre = !livre; renderLivre(); break;
     case 'dom-limpar': await mudar({ ['dominio.r' + d.r]: APAGAR }, quem() + ' tirou o domínio da região ' + d.r + ' (correção).'); break;
     case 'bat-revelar': await mudar({ 'batalha.revelar': true }, quem() + ' revelou as cartas.'); break;
@@ -619,7 +637,7 @@ async function acao(a, d) {
       } else if (b.vazia && !(atkV && capital)) {
         msg += ' A região estava sem unidades: sem vitória do banco nem pilhagem.';
       } else if (b.vazia) {
-        const q = Math.ceil(res(perdeu) * G.saqueCapital); if (q > 0) { add(perdeu, -q); add(venceu, q); } msg += ' Capital invadida! Saque: ' + q + ' Vida de ' + NOMES[perdeu] + ' para ' + NOMES[venceu] + '.';
+        const q = Math.min(res(perdeu), Math.max(G.pilhagemAtacante, Math.ceil(res(perdeu) * G.saqueCapital))); if (q > 0) { add(perdeu, -q); add(venceu, q); } msg += ' Capital invadida! Saque: ' + q + ' Vida de ' + NOMES[perdeu] + ' para ' + NOMES[venceu] + '.';
       } else {
         add(venceu, G.vitoriaBanco); msg += ' Vitória: +' + G.vitoriaBanco + ' Vida do banco.';
         let quanto = Math.min(atkV ? G.pilhagemAtacante : G.pilhagemDefensor, res(perdeu));
@@ -640,6 +658,7 @@ async function acao(a, d) {
         if (qt) { patch.recuo = { regiao: b.regiao, lado: perdeu, tirar: Math.min(nu, qt), larvas: nLarva, para: venceu }; notas.push(NOMES[perdeu] + ' tira ' + Math.min(nu, qt) + (Math.min(nu, qt) > 1 ? ' unidades' : ' unidade') + (nLarva ? ' (' + nLarva + ' vira' + (nLarva > 1 ? 'm Larvas' : ' Larva') + ' de ' + NOMES[venceu] + ')' : '') + ' e recua o resto pelo painel de recuo'); }
         patch['jog.' + perdeu + '.recupera'] = { menos: cp || '' }; notas.push(NOMES[perdeu] + ' pode recuperar 1 carta usada' + (cp ? ', menos a desta batalha' : ''));
       }
+      if (capital && atkV && G.nacoes[venceu]) { patch['invasao.' + R.capital] = venceu; notas.push('a capital de ' + NOMES[R.capital] + ' está ocupada: sem Tributo, e as unidades novas nascem numa vizinha dominada, até ela ser retomada'); }
       if (!capital && G.nacoes[venceu] && dono(b.regiao) !== venceu) { patch['dominio.r' + b.regiao] = venceu; notas.push('a região passa a ser de ' + NOMES[venceu]); }
       if (notas.length) msg += ' ' + notas.map((n) => n[0].toUpperCase() + n.slice(1)).join('. ') + '.';
       await mudar(patch, msg); break;

@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.9)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.11)
 
-Mesa online para testar a versão 4.9 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
+Mesa online para testar a versão 4.11 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
 
 ## Como jogar
 
@@ -18,9 +18,15 @@ Mesa online para testar a versão 4.9 do board game, "a Vida é tudo" (Insetos c
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
 
+## Vez e capital (4.10)
+
+- Só quem está na vez colhe, recruta, marcha, usa a ação da nação ou evolui ("Mover livre" libera para correções).
+- Capital ocupada: o dono não recebe Tributo, e as unidades recrutadas nascem numa vizinha da capital que ele domina (escolhida no painel de Recrutar); o saque da invasão acontece uma vez só.
+- O recuo se encerra sozinho se não sobrar unidade de quem perdeu na região.
+
 ## Adaptações e cartas (4.9)
 
-- **Evoluir:** seção nas Ações. Cada nação tem 3 Adaptações compradas com Vida (gasta o turno). A mesa aplica todas: Asas e Correnteza no alcance da marcha, Feromônio no Enxamear, Sentinelas e Exoesqueleto na força, Maré Viva no fim da estação.
+- **Evoluir:** seção nas Ações. Cada nação tem 3 Adaptações e escolhe só 1 por partida, paga com Vida (gasta o turno). A mesa aplica todas: Asas e Correnteza no alcance da marcha, Feromônio no Enxamear, Sentinelas e Exoesqueleto na força, Maré Viva no fim da estação.
 - **Recuperar carta:** o botão só aparece para quem acabou de perder, vale 1 carta e não a jogada na batalha.
 - **Larva do Ferrão e da Vespa:** no painel de recuo, a unidade tirada vira Larva de quem venceu.
 
