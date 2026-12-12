@@ -148,3 +148,11 @@ h1{font-size:48px;line-height:1}h2{font-size:26px}h3{font-size:18px;margin:14px 
 .linha-reserva{display:flex;gap:10px;align-items:stretch;max-width:100%}.linha-reserva #reserva-zona{flex:1}
 #btn-livre{margin-top:6px}#btn-livre.on{background:var(--ferrugem);color:#fff;border-color:var(--ferrugem)}
 .pt{width:17px;height:17px}
+
+/* v4.8: três colunas */
+.corpo{flex-wrap:wrap}
+#painel{flex:0 1 470px;min-width:360px;max-width:500px}
+#info{flex:1 1 360px;min-width:320px;max-width:480px;background:var(--papel);border:2px solid var(--tinta);border-radius:14px;padding:14px 16px}
+#info:empty{display:none}
+.mao-oculta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.mao-oculta .verso{width:54px;height:76px;border-radius:6px;border:2px solid #1f1b16}
+.recuo{border:2px solid var(--ferrugem);border-radius:10px;padding:8px 12px;background:#fbf3e9;margin-top:8px}

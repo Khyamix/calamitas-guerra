@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.7',
+  versao: '4.8',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: 4,
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -10,7 +10,7 @@ window.GUERRA = {
   vidaInicialReserva: 2,
   estacoes: [
     { nome: 'Primavera', art: 'a', evento: 'Ninhada', efeito: 'Recrutar dá 1 Recruta grátis a mais.', fim: '+1 de Vida em cada região viva.', recupera: true },
-    { nome: 'Verão', art: 'o', evento: 'Estiagem', efeito: 'Colher pega de até 2 regiões.', fim: 'Nada se recupera.', recupera: false },
+    { nome: 'Verão', art: 'o', evento: 'Estiagem', efeito: 'Colher pega de até 2 regiões.', fim: '+1 de Vida em cada região viva.', recupera: true },
     { nome: 'Outono', art: 'o', evento: 'Colheita', efeito: 'Colher pega de até 4 regiões.', fim: '+1 de Vida em cada região viva.', recupera: true },
     { nome: 'Inverno', art: 'o', evento: 'Escassez', efeito: 'Marchar custa 1 Vida.', fim: 'Fim do jogo.', recupera: false },
   ],
@@ -71,6 +71,8 @@ window.GUERRA = {
   pilhagemDefensor: 2, // o defensor vencedor pega isto da reserva do atacante
   unidadesPerdaAtacante: 2, // atacante que perde tira isto de unidades
   unidadesPerdaDefensor: 1, // defensor que perde tira isto de unidades
+  unidadesPerdaVazia: 1, // atacante que perde para um território vazio
+  saqueCapital: 0.5, // capital invadida: o atacante leva metade da reserva de quem perdeu (no mínimo a pilhagem)
   saqueRebelde: 2, // vencer um acampamento (no lugar da vitória normal)
   perdaRebelde: 2, // perder para os Rebeldes (Vida da reserva)
   rebeldesPorPartida: 5,

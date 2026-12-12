@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.7)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.8)
 
-Mesa online para testar a versão 4.7 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
+Mesa online para testar a versão 4.8 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
 
 ## Como jogar
 
@@ -8,7 +8,7 @@ Mesa online para testar a versão 4.7 do board game, "a Vida é tudo" (Insetos c
 2. Na aba **Minha vez** ficam as 4 ações. Cada uma conta um turno (4 por estação):
    - **Colher:** marque regiões onde você tem unidades (até 3; 4 no outono) e clique em Colher. A mesa tira a Vida das regiões, soma a da capital e põe tudo na sua reserva.
    - **Recrutar:** cada compra cobra o custo e põe a unidade na capital (ela sai marchando). Na primavera há um Recruta grátis. Termine com **Concluir Recrutar**.
-   - **Marchar:** cada unidade anda 1 região (para uma vizinha); a mesa recusa passos maiores e bloqueia as outras ações depois que você mexeu. Arraste e clique em **Registrar Marcha**. O botão **Mover livre** desliga a checagem para corrigir erros (recuos de batalha já são 1 região e não precisam dele) (no inverno, custa 1 Vida).
+   - **Marchar:** cada unidade anda 1 região (para uma vizinha); a mesa recusa passos maiores e bloqueia as outras ações depois que você mexeu. Arraste e clique em **Concluir Marcha**: se alguma unidade entrou em região inimiga, a batalha começa sozinha; depois de cada batalha (e do recuo de quem perdeu, pelo painel embaixo do mapa), clique de novo até o turno terminar. Só quem está na vez move unidades. O botão **Mover livre** desliga a checagem para corrigir erros (recuos de batalha já são 1 região e não precisam dele) (no inverno, custa 1 Vida).
    - **Ação da nação:** clique na região. Enxamear cobra 1 Vida, tira 1 da região e põe 2 Larvas lá. Muda cobra 1 Vida e troca um Guerreiro dali por uma Guarda de Coral em muda (força 0 até o fim da estação).
 3. **Batalha:** escolha a região e quem ataca, depois **Iniciar batalha**. Cada um escolhe a carta na aba **Cartas**. A mesa soma unidades, bônus e carta, calcula os efeitos de força das cartas (Enxame, Maré de Quitina, Maré Alta, Muralha, Golpe da Tamarutaca, Barricada, Grito, Sabotagem) e sugere o vencedor. Ao confirmar, ela tira 1 de Vida da região, paga vitória, pilhagem e saque, aplica Devorar, Recife Vivo, Eclosão e as cartas dos Rebeldes, e tira os Rebeldes vencidos (ou faz eles fugirem). A Tamarutaca e a Armadilha de Sucata tiram a unidade de força 1 sozinhas. Fica com vocês: quem perde escolhe a unidade que sai e para onde recua.
 4. **Mapa:** sorteado a cada mesa nova, com a pilha de 20 hexágonos de `data.js` e um teste de equilíbrio entre as capitais. Arrastar mais de 4 unidades para uma região mostra um aviso.
@@ -17,6 +17,10 @@ Mesa online para testar a versão 4.7 do board game, "a Vida é tudo" (Insetos c
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Tela (4.8)
+
+Mapa à esquerda, ações no meio (abas Ações, Minhas cartas e Adversário, sem as cartas dele), e à direita o resumo do turno, a sua nação e os contadores de correção.
 
 ## Território (4.5)
 
