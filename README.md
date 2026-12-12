@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.13)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.15)
 
-Mesa online para testar a versão 4.13 do board game, "a Vida é tudo" (Insetos contra Crustáceos).
+Mesa online para testar a versão 4.15 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,17 @@ Mesa online para testar a versão 4.13 do board game, "a Vida é tudo" (Insetos 
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Flanco e reserva (4.15)
+
+- Flanco: quem ataca ganha +1 se as unidades vieram de 2 regiões, +2 de 3 (entra sozinho na conta).
+- Quem anda 2 regiões não atravessa região com inimigo, teia alheia ou território vivo de outra nação.
+- A sua reserva de Vida aparece em destaque no topo.
+
+## Nações e teias (4.14)
+
+- No lobby, marque de 2 a 4 nações para a mesa (Insetos, Crustáceos, Aracnídeos). O mapa usa a forma do número de nações.
+- Aracnídeos: Tecer põe teia (marcador no mapa); unidade inimiga que entra numa teia, na marcha, fica presa e sai, e a teia se desfaz. A Tecelã arma teia grátis ao fim da marcha. Emboscada, Oportunista, Lua Cheia, Seda Pegajosa, Fuga pelos Fios, Escorpião e as 3 Adaptações são automáticos.
 
 ## Tela, capital e inverno (4.12–4.13)
 

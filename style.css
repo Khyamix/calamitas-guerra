@@ -168,3 +168,15 @@ h1{font-size:48px;line-height:1}h2{font-size:26px}h3{font-size:18px;margin:14px 
 .cartas-bloco{margin-top:14px;border-top:2px solid var(--tinta);padding-top:10px}
 #info .cartas{grid-template-columns:repeat(2,1fr)}
 .det-nacao summary{cursor:pointer;font-weight:700;margin:6px 0}
+
+/* v4.14: teias e escolha de nações */
+.teia{position:absolute;right:30px;top:62px;width:30px;height:30px;pointer-events:none}.teia svg{width:100%;height:100%}
+.lobby-nacoes{border:2px solid var(--tinta);border-radius:10px;margin:10px 0;padding:6px 12px;display:flex;gap:14px;flex-wrap:wrap}
+.lobby-nacoes legend{font-weight:700;padding:0 6px}
+
+/* v4.15: reserva em destaque */
+.reserva-topo{display:flex;align-items:center;gap:8px;margin-left:auto;background:#eef6e6;border:2px solid #5fa33f;border-radius:12px;padding:4px 14px;font-size:14px}
+.reserva-topo:empty{display:none}
+.reserva-topo svg{width:22px;height:22px}
+.reserva-topo strong{font-size:26px;line-height:1;color:#2f6a1f}
+#vez{margin-left:16px}

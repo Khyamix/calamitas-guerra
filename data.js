@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.13',
+  versao: '4.15',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -65,7 +65,7 @@ window.GUERRA = {
   saqueChefe: 3,
   // batalha
   // território: Tributo no fim da estação (regiões dominadas, vivas, não colhidas) e Apoio na defesa
-  tetoTributo: 3, apoioMax: 2,
+  tetoTributo: 3, apoioMax: 2, flancoMax: 2, // flanco: +1 por região de origem do ataque além da primeira
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
   pilhagemAtacante: 2, // o atacante vencedor pega isto da reserva do perdedor
   pilhagemDefensor: 2, // o defensor vencedor pega isto da reserva do atacante
@@ -93,7 +93,7 @@ window.GUERRA = {
     insetos: {
       nome: 'Insetos', papel: 'Praga', cor: '#5c6b1c', capitalNome: 'Formigueiro Profundo', capitalTerreno: 'floresta', colheita: 2, limiteUnidades: 14,
       traco: 'Praga: ao Colher, pegam 2 fichas de cada região (até o limite de regiões), e não 1.',
-      acao: { nome: 'Enxamear', custo: 1, texto: 'Pague 1 Vida e ponha 2 Larvas numa região sua com Vida; a região perde 1 de Vida.' },
+      acao: { nome: 'Enxamear', custo: 1, texto: 'Pague 1 Vida e ponha 2 Larvas numa região sua com Vida; a região perde 1 de Vida.', vazio: 'Nenhuma região sua com Vida fora da capital.', nota: 'tira 1 de Vida da região e põe 2 Larvas lá' },
       unidades: [
         { tipo: 'larva', nome: 'Larva', forca: 1, custo: null, rot: 'L', texto: 'Só por Enxamear ou pela carta Eclosão.' },
         { tipo: 'vespa', nome: 'Vespa Parasitoide', forca: 2, custo: 3, rot: 'V', texto: 'Se vencer, 1 unidade que o perdedor tira vira uma Larva sua.' },
@@ -116,7 +116,7 @@ window.GUERRA = {
       nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capitalNome: 'Cidadela de Tongata', capitalTerreno: 'agua', terrenoFavorito: 'agua', colheita: 1, limiteUnidades: 8,
       bonusDefesaAgua: 1, capitalColher: 2, // a capital rende 2 ao Colher (os Insetos, 1)
       traco: 'Carapaça: +1 de força quando defendem em água ou na capital (a cidadela conta como água).',
-      acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim da estação.' },
+      acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim da estação.', vazio: 'Nenhum Guerreiro seu em campo.', nota: 'troca 1 Guerreiro por uma Guarda de Coral em muda (força 0 até o fim da estação)' },
       unidades: [
         { tipo: 'guarda', nome: 'Guarda de Coral', forca: 3, custo: null, rot: 'G', texto: 'Só pela Muda (força 0 até o fim da estação). Ao perder, só é tirada se for a única unidade.' },
         { tipo: 'tamarutaca', nome: 'Tamarutaca', forca: 2, custo: 4, rot: 'T', texto: 'Quando ataca, 1 unidade de força 1 do defensor sai antes da batalha.' },
@@ -132,6 +132,27 @@ window.GUERRA = {
         { id: 'c3', valor: 1, nome: 'Recife Vivo', texto: 'Se vencer defendendo, a região ganha +1 de Vida.' },
         { id: 'c4', valor: 2, nome: 'Pinça de Ferro', texto: 'Se vencer defendendo, o atacante tira 1 unidade a mais.' },
         { id: 'c5', valor: 3, nome: 'Golpe da Tamarutaca', texto: 'Só com a Tamarutaca na batalha; se não, vale 0.' },
+      ],
+    },
+    aracnideos: {
+      nome: 'Aracnídeos', papel: 'Emboscada e oportunismo', cor: '#6b2d5c', capitalNome: 'Grande Teia', capitalTerreno: 'ruina', colheita: 1, limiteUnidades: 10, teias: 3,
+      traco: 'Teias: a unidade inimiga que entra numa região com teia sua fica presa e sai do mapa, e a teia sai. No máximo 3 teias no mapa.',
+      acao: { nome: 'Tecer', custo: 1, texto: 'Pague 1 Vida e ponha 1 teia numa região sua ou vizinha a uma sua, sem inimigos e sem teia.', vazio: 'Nenhuma região possível (ou já há teias demais).', nota: 'põe 1 teia lá' },
+      unidades: [
+        { tipo: 'tecela', nome: 'Tecelã', forca: 1, custo: 2, rot: 'Te', texto: 'Ao fim da sua Marcha, põe 1 teia grátis na região onde parou, se não houver teia nem inimigos (respeitando o máximo).' },
+        { tipo: 'escorpiao', nome: 'Escorpião', forca: 3, custo: 4, rot: 'E', texto: 'Se vencer, quem perdeu não recupera carta (veneno).' },
+      ],
+      adaptacoes: [
+        { id: 'teiagrossa', nome: 'Teia Grossa', custo: 2, texto: 'Até 5 teias no mapa, e não 3.' },
+        { id: 'sedafarta', nome: 'Seda Farta', custo: 3, texto: 'Tecer não custa Vida (ainda gasta o turno).' },
+        { id: 'tocaia', nome: 'Tocaia', custo: 2, texto: '+1 de força quando defendem numa região com teia sua ou vizinha a uma.' },
+      ],
+      cartas: [
+        { id: 'a1', valor: 0, nome: 'Emboscada', texto: '+3 se o atacante perdeu uma unidade para uma teia nesta região neste turno.' },
+        { id: 'a2', valor: 1, nome: 'Fuga pelos Fios', texto: 'Se perder, tira 1 unidade a menos e pode recuar para qualquer região sua.' },
+        { id: 'a3', valor: 1, nome: 'Seda Pegajosa', texto: 'Se vencer, quem perdeu não recua: todas as unidades dele na região saem.' },
+        { id: 'a4', valor: 2, nome: 'Oportunista', texto: '+2 se o adversário tem mais Vida na reserva que você.' },
+        { id: 'a5', valor: 3, nome: 'Lua Cheia', texto: 'Só com teia sua nesta região ou numa vizinha; se não, vale 1.' },
       ],
     },
   },
