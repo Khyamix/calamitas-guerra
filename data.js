@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.3',
+  versao: '4.5',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: 4,
   regioesColher: [3, 3, 4, 3], // por estação (Colheita no outono)
@@ -58,6 +58,8 @@ window.GUERRA = {
   novoAcampamento: 2, // Rebeldes do acampamento que surge no fim de cada estação
   saqueChefe: 3,
   // batalha
+  // território: Tributo no fim da estação (regiões dominadas, vivas, não colhidas) e Apoio na defesa
+  tetoTributo: 3, apoioMax: 2,
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
   pilhagemAtacante: 2, // o atacante vencedor pega isto da reserva do perdedor
   pilhagemDefensor: 1, // o defensor vencedor pega isto da reserva do atacante
