@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '4.17',
+  versao: '4.18',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -153,6 +153,27 @@ window.GUERRA = {
         { id: 'a3', valor: 1, nome: 'Seda Pegajosa', texto: 'Se vencer, quem perdeu não recua: todas as unidades dele na região saem.' },
         { id: 'a4', valor: 2, nome: 'Oportunista', texto: '+2 se o adversário tem mais Vida na reserva que você.' },
         { id: 'a5', valor: 3, nome: 'Lua Cheia', texto: 'Só com teia sua nesta região ou numa vizinha; se não, vale 1.' },
+      ],
+    },
+    mamiferos: {
+      nome: 'Mamíferos', papel: 'Força bruta em bando', cor: '#8a5a2b', capitalNome: 'Toca de Primus', capitalTerreno: 'floresta', colheita: 1, limiteUnidades: 10, bando: true,
+      traco: 'Bando: +1 de força quando têm 3 ou mais unidades na batalha (o Lobo conta como 2).',
+      acao: { nome: 'Pastorear', custo: 0, texto: 'Pegue 1 Vida do banco por uma região sua, sem inimigos, que tenha só 1 de Vida, sem tirar a ficha. Não custa Vida.', vazio: 'Nenhuma região sua com só 1 de Vida.', nota: 'dá +1 Vida do banco sem tirar a ficha' },
+      unidades: [
+        { tipo: 'lobo', nome: 'Lobo da Matilha', forca: 1, custo: 1, rot: 'Lo', texto: 'Conta como 2 unidades para o Bando.' },
+        { tipo: 'elefante', nome: 'Elefante Matriarca', forca: 3, custo: 4, rot: 'El', texto: 'Quando defende e perde, sai só ele: as outras unidades suas recuam sem ser tiradas.' },
+      ],
+      adaptacoes: [
+        { id: 'matilha', nome: 'Matilha', custo: 2, texto: 'Cada compra de Lobo traz 2 Lobos.' },
+        { id: 'pastolargo', nome: 'Pasto Largo', custo: 2, texto: 'Pastorear vale em regiões suas com até 2 de Vida.' },
+        { id: 'migracao', nome: 'Migração', custo: 3, texto: 'Quando 3 ou mais unidades suas saem da mesma região, elas andam até 2 regiões.' },
+      ],
+      cartas: [
+        { id: 'm1', valor: 0, nome: 'Estouro da Manada', texto: '+1 para cada unidade sua acima de 2 na batalha.' },
+        { id: 'm2', valor: 1, nome: 'Uivo', texto: '+1 se você ataca.' },
+        { id: 'm3', valor: 1, nome: 'Rugido', texto: 'Anula o efeito da carta do adversário (o valor dela continua).' },
+        { id: 'm4', valor: 2, nome: 'Presas', texto: 'Se vencer, a pilhagem é 1 Vida maior.' },
+        { id: 'm5', valor: 3, nome: 'Fúria de Primus', texto: 'Sem efeito.' },
       ],
     },
   },

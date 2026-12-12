@@ -1,6 +1,6 @@
 import { lojaLocal, lojaFirebase, APAGAR } from './store.js';
-import { gerarMapa, geometria } from './mapa.js?v=21';
-import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta, marcaTeia } from './arte.js?v=21';
+import { gerarMapa, geometria } from './mapa.js?v=22';
+import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta, marcaTeia } from './arte.js?v=22';
 
 const G = window.GUERRA;
 const TODAS = Object.keys(G.nacoes);
@@ -238,10 +238,21 @@ function renderTopo() {
     : (meuLugar ? `Você joga com <strong style="color:${G.nacoes[meuLugar].cor}">${esc(quem())}</strong>` : 'Escolha um lado no painel');
 }
 const nomeTerreno = (t) => ({ agua: 'água', ruina: 'ruína' }[t] || t);
+// escala do mapa: encolhe (até 70%) para as três colunas caberem na tela
+let escMapa = 1;
+function aplicarEscala() {
+  const mapa = $('#mapa'); if (!S || !S.mapa) return;
+  const livre = window.innerWidth - 40 - 40 - 440 - 400;
+  escMapa = Math.min(1, Math.max(0.7, livre / S.mapa.largura));
+  mapa.style.transform = escMapa < 1 ? `scale(${escMapa})` : ''; mapa.style.transformOrigin = '0 0';
+  mapa.style.marginBottom = escMapa < 1 ? (-S.mapa.altura * (1 - escMapa)) + 'px' : '';
+  $('.col-mapa').style.width = (S.mapa.largura * escMapa + 10) + 'px';
+}
+window.addEventListener('resize', () => { if (S) aplicarEscala(); });
 function renderMapa() {
   const mapa = $('#mapa'); const chave = cod + ':' + S.criado;
   if (mapa.dataset.pronto !== chave) {
-    mapa.style.width = S.mapa.largura + 'px'; mapa.style.height = S.mapa.altura + 'px'; $('.col-mapa').style.width = (S.mapa.largura + 10) + 'px';
+    mapa.style.width = S.mapa.largura + 'px'; mapa.style.height = S.mapa.altura + 'px';
     mapa.innerHTML = REG().map((r) => `<div class="hex${r.capital ? ' capital' : ''}" data-r="${r.id}" style="left:${r.left}px;top:${r.top}px">
       <div class="hn">${r.id}</div><div class="ht">${esc(r.nome)}</div>
       <div class="hv">${r.capital ? 'Capital · ' + esc(NOMES[r.capital]) : esc(nomeTerreno(r.terreno))}${G.terrenoDefensivo.includes(r.terreno) && !r.capital ? ' · +1 defesa' : ''}</div>
@@ -249,6 +260,7 @@ function renderMapa() {
     REG().forEach((r) => { const el = mapa.querySelector(`.hex[data-r="${r.id}"]`); el.style.backgroundImage = r.capital ? fundoCapital(r.capital, G.nacoes[r.capital].cor, r.terreno, r.id) : fundoTerreno(r.terreno, r.id); });
     mapa.dataset.pronto = chave;
   }
+  aplicarEscala();
   REG().forEach((r) => {
     const tt = teiaDe(r.id); const te = mapa.querySelector(`[data-teia="${r.id}"]`);
     if (te && te.dataset.t !== tt) { te.dataset.t = tt; te.innerHTML = tt ? marcaTeia(G.nacoes[tt].cor) : ''; te.title = tt ? 'Teia de ' + NOMES[tt] : ''; }
@@ -279,16 +291,16 @@ function iniciarArraste(ev) {
   const id = ev.currentTarget.dataset.id; const p = S.pecas[id]; if (!p) return;
   ev.preventDefault(); const el = ev.currentTarget; el.setPointerCapture(ev.pointerId);
   const box = $('#mapa').getBoundingClientRect();
-  arrastando = { id, el, dx: ev.clientX - box.left - p.x, dy: ev.clientY - box.top - p.y };
+  arrastando = { id, el, dx: (ev.clientX - box.left) / escMapa - p.x, dy: (ev.clientY - box.top) / escMapa - p.y };
   el.classList.add('arrastando');
-  const mover = (e) => { const b = $('#mapa').getBoundingClientRect(); el.style.left = (e.clientX - b.left - arrastando.dx) + 'px'; el.style.top = (e.clientY - b.top - arrastando.dy) + 'px'; };
+  const mover = (e) => { const b = $('#mapa').getBoundingClientRect(); el.style.left = ((e.clientX - b.left) / escMapa - arrastando.dx) + 'px'; el.style.top = ((e.clientY - b.top) / escMapa - arrastando.dy) + 'px'; };
   const soltar = async (e) => {
     el.removeEventListener('pointermove', mover); el.removeEventListener('pointerup', soltar); el.classList.remove('arrastando');
     const lixo = $('#reserva-zona').getBoundingClientRect();
     const dentro = e.clientX >= lixo.left && e.clientX <= lixo.right && e.clientY >= lixo.top && e.clientY <= lixo.bottom;
     const b = $('#mapa').getBoundingClientRect();
-    const x = Math.round(Math.max(0, Math.min(S.mapa.largura, e.clientX - b.left - arrastando.dx)));
-    const y = Math.round(Math.max(0, Math.min(S.mapa.altura, e.clientY - b.top - arrastando.dy)));
+    const x = Math.round(Math.max(0, Math.min(S.mapa.largura, (e.clientX - b.left) / escMapa - arrastando.dx)));
+    const y = Math.round(Math.max(0, Math.min(S.mapa.altura, (e.clientY - b.top) / escMapa - arrastando.dy)));
     const pid = arrastando.id; arrastando = null;
     if (dentro) { const pp = S.pecas[pid]; await mudar({ ['pecas.' + pid]: APAGAR }, quem() + ' tirou do mapa: ' + rotulo(pp) + '.'); }
     else {
@@ -300,7 +312,8 @@ function iniciarArraste(ev) {
       }
       if (pp && destino && ehUnidade(pp) && G.nacoes[pp.dono] && !livre) {
         const orig = (S.marcha || {})[pid] ?? regiaoDe(pp);
-        const passos = (pp.t === 'vespa' && tem(pp.dono, 'asas')) || (tem(pp.dono, 'correnteza') && regiao(orig) && regiao(orig).terreno === 'agua') ? 2 : 1;
+        const juntas = unidadesEm(orig).filter((q) => q.dono === pp.dono).length + Object.entries(S.marcha || {}).filter(([id, o]) => o === orig && S.pecas[id] && S.pecas[id].dono === pp.dono && regiaoDe(S.pecas[id]) !== orig).length;
+        const passos = (pp.t === 'vespa' && tem(pp.dono, 'asas')) || (tem(pp.dono, 'correnteza') && regiao(orig) && regiao(orig).terreno === 'agua') || (tem(pp.dono, 'migracao') && juntas >= 3) ? 2 : 1;
         // de passagem só por regiões onde a unidade poderia parar sem batalha: sem inimigos, sem teia alheia e não viva de outra nação
         const passa = (v) => !inimigosEm(v, pp.dono).length && !(teiaDe(v) && teiaDe(v) !== pp.dono) && !(dono(v) && dono(v) !== pp.dono && (regiao(v).capital || vidaR(v) > 0));
         const alcance = new Set(vizinhos(orig)); if (passos === 2) [...alcance].filter(passa).forEach((v) => vizinhos(v).forEach((w) => alcance.add(w)));
@@ -357,6 +370,7 @@ function htmlNacao(l) {
 }
 function alvosAcao(l) {
   const N = G.nacoes[l];
+  if (N.acao.nome === 'Pastorear') return dominadas(l).filter((id) => !regiao(id).capital && !inimigosEm(id, l).length && vidaR(id) > 0 && vidaR(id) <= (tem(l, 'pastolargo') ? 2 : 1));
   if (N.acao.nome === 'Tecer') {
     if (teiasDe(l) >= maxTeias(l)) return [];
     return REG().filter((r) => !teiaDe(r.id) && !inimigosEm(r.id, l).length && (dono(r.id) === l || unidadesEm(r.id).some((p) => p.dono === l))).map((r) => r.id);
@@ -458,6 +472,7 @@ function bonus(b, lado) {
   if (N && N.bonusDefesaAgua && lado === b.defensor && (r.terreno === 'agua' || r.capital === lado)) itens.push(['Carapaça', N.bonusDefesaAgua]);
   if (N && lado === b.defensor) { const a = apoio(b.regiao, lado); if (a) itens.push(['apoio', a]); }
   if (N && lado === b.atacante) { const fl = flanco(b.regiao, lado); if (fl) itens.push(['flanco', fl]); }
+  if (N && N.bando) { const n = unidadesEm(b.regiao).filter((p) => p.dono === lado).reduce((s, p) => s + (p.t === 'lobo' ? 2 : 1), 0); if (n >= 3) itens.push(['Bando', 1]); }
   if (N && lado === b.defensor && tem(lado, 'tocaia') && teiaPerto(b.regiao, lado)) itens.push(['Tocaia', 1]);
   if (N && lado === b.defensor && tem(lado, 'sentinelas') && unidadesEm(b.regiao).some((p) => p.dono === lado && p.t === 'larva')) itens.push(['Sentinelas', 1]);
   return itens;
@@ -478,11 +493,15 @@ function efeitoCarta(b, lado, c) {
     case 'c5': if (!minhas.some((p) => p.t === 'tamarutaca')) m = [-c.valor, 'sem Tamarutaca']; break;
     case 'r4': if (['ruina', 'cidade'].includes(r.terreno)) m = [1, 'Barricada']; break;
     case 'a1': if ((S.pegos || {})['r' + r.id]) m = [3, 'Emboscada']; break;
+    case 'm1': if (minhas.length > 2) m = [minhas.length - 2, 'Estouro']; break;
+    case 'm2': if (lado === b.atacante) m = [1, 'Uivo']; break;
     case 'a4': { const out = b.atacante === lado ? b.defensor : b.atacante; if (G.nacoes[out] && ((S.jog[out] || {}).reserva || 0) > ((S.jog[lado] || {}).reserva || 0)) m = [2, 'Oportunista']; break; }
     case 'a5': if (!teiaPerto(r.id, lado)) m = [-2, 'sem teia perto']; break;
     case 'r8': m = [minhas.length, 'Grito']; break;
     default: break;
   }
+  const oponente = lado === b.atacante ? b.defensor : b.atacante;
+  if (m[0] > 0 && b.mostrou && b.mostrou[oponente] === 'm3') m = [0, 'anulado pelo Rugido'];
   if (lado === b.atacante && b.defensor === 'neutro' && b.mostrou && b.mostrou.neutro === 'r5' && m[0] > 0) m = [0, 'anulado pela Sabotagem'];
   return m;
 }
@@ -593,8 +612,9 @@ async function acao(a, d) {
     case 'comprar': {
       const u = G.comuns.concat(N.unidades).find((x) => x.tipo === d.t);
       if ((j.reserva || 0) < u.custo) { aviso('Vida insuficiente para ' + u.nome + '.'); break; }
-      if (!cabe(l, 1)) break;
-      const patch = { ['jog.' + l + '.reserva']: j.reserva - u.custo }; spawn(patch, u.tipo, l, ondeNasce(l));
+      const nq = u.tipo === 'lobo' && tem(l, 'matilha') ? 2 : 1;
+      if (!cabe(l, nq)) break;
+      const patch = { ['jog.' + l + '.reserva']: j.reserva - u.custo }; spawn(patch, u.tipo, l, ondeNasce(l), nq);
       await mudar(patch, quem() + ' recrutou ' + u.nome + ' (−' + u.custo + ' Vida).'); break;
     }
     case 'ninhada': {
@@ -636,6 +656,10 @@ async function acao(a, d) {
       const custo = N.acao.nome === 'Tecer' && tem(l, 'sedafarta') ? 0 : N.acao.custo;
       if ((j.reserva || 0) < custo) { aviso('Vida insuficiente para ' + N.acao.nome + '.'); break; }
       const patch = fimDeTurno({ ['jog.' + l + '.reserva']: j.reserva - custo }, l); let msg = quem() + ' usou ' + N.acao.nome + ' na região ' + rid + ' (−' + custo + ' Vida)';
+      if (N.acao.nome === 'Pastorear') {
+        if (!alvosAcao(l).includes(rid)) { aviso('Pastorear só vale numa região sua, sem inimigos, com ' + (tem(l, 'pastolargo') ? 'até 2' : 'só 1') + ' de Vida.'); break; }
+        patch['jog.' + l + '.reserva'] = (j.reserva || 0) + 1; msg = quem() + ' pastoreou na região ' + rid + ': +1 Vida do banco, sem tirar a ficha.';
+      }
       if (N.acao.nome === 'Tecer') {
         if (!alvosAcao(l).includes(rid)) { aviso('Essa região não serve para Tecer (região que você domina ou com unidade sua, sem inimigos nem teia; máximo ' + maxTeias(l) + ' teias).'); break; }
         patch['teias.r' + rid] = l; msg += ': uma teia foi armada.';
@@ -694,7 +718,8 @@ async function acao(a, d) {
       if (S.perda) { aviso('Primeiro escolha a unidade perdida.'); break; }
       const b = S.batalha; const atkV = d.v === 'atk'; const venceu = atkV ? b.atacante : b.defensor; const perdeu = atkV ? b.defensor : b.atacante;
       const R = regiao(b.regiao); const capital = !!R.capital; const mostrou = b.mostrou || {};
-      const cv = mostrou[venceu] || ''; const cp = mostrou[perdeu] || ''; const rc = mostrou.neutro || '';
+      const rugiu = (x) => mostrou[x === b.atacante ? b.defensor : b.atacante] === 'm3';
+      const cv = rugiu(venceu) ? '' : (mostrou[venceu] || ''); const cp = rugiu(perdeu) ? '' : (mostrou[perdeu] || ''); const rc = rugiu('neutro') ? '' : (mostrou.neutro || '');
       const vidaAntes = vidaR(b.regiao); let vida = vidaAntes; if (!capital) vida = Math.max(0, vida - 1);
       const patch = { batalha: { ativa: false } }; const notas = [];
       const res = (l) => ((S.jog[l] || {}).reserva || 0);
@@ -726,7 +751,7 @@ async function acao(a, d) {
         const q = Math.min(res(perdeu), Math.max(G.pilhagemAtacante, Math.ceil(res(perdeu) * G.saqueCapital))); if (q > 0) { add(perdeu, -q); add(venceu, q); } msg += ' Capital invadida! Saque: ' + q + ' Vida de ' + NOMES[perdeu] + ' para ' + NOMES[venceu] + '.';
       } else {
         add(venceu, G.vitoriaBanco); msg += ' Vitória: +' + G.vitoriaBanco + ' Vida do banco.';
-        let quanto = Math.min(atkV ? G.pilhagemAtacante : G.pilhagemDefensor, res(perdeu));
+        let quanto = Math.min((atkV ? G.pilhagemAtacante : G.pilhagemDefensor) + (cv === 'm4' ? 1 : 0), res(perdeu));
         if (atkV && capital) { quanto = Math.max(quanto, Math.ceil(res(perdeu) * G.saqueCapital)); msg += ' Capital invadida!'; }
         if (quanto > 0) { add(perdeu, -quanto); add(venceu, quanto); msg += ' Pilhagem: ' + quanto + ' Vida de ' + NOMES[perdeu] + ' para ' + NOMES[venceu] + '.'; }
       }
@@ -741,6 +766,8 @@ async function acao(a, d) {
         let nu = (perdeu === b.atacante ? (b.vazia ? G.unidadesPerdaVazia : G.unidadesPerdaAtacante) : G.unidadesPerdaDefensor) + (perdeu === b.atacante && rc === 'r2' ? 1 : 0) + (cv === 'c4' && venceu === b.defensor ? 1 : 0) - (cp === 'a2' ? 1 : 0);
         const qt = unidadesEm(b.regiao).filter((p) => p.dono === perdeu).length;
         if (cv === 'a3') nu = qt;
+        const elef = perdeu === b.defensor && !b.vazia ? pecasEm(b.regiao).find(([, p]) => p.dono === perdeu && p.t === 'elefante') : null;
+        if (elef && cv !== 'a3') { patch['pecas.' + elef[0]] = APAGAR; nu = 0; notas.push('Elefante Matriarca: só ela sai, e as outras unidades de ' + NOMES[perdeu] + ' recuam'); }
         const nLarva = G.nacoes[venceu] ? Math.min((cv === 'i4' ? 1 : 0) + (unidadesEm(b.regiao).some((p) => p.dono === venceu && p.t === 'vespa') ? 1 : 0), Math.min(nu, qt)) : 0;
         nu = Math.max(0, nu);
         if (qt) { patch.recuo = { regiao: b.regiao, lado: perdeu, tirar: Math.min(nu, qt), larvas: nLarva, para: venceu, qualquer: cp === 'a2' }; notas.push(NOMES[perdeu] + ' tira ' + Math.min(nu, qt) + (Math.min(nu, qt) > 1 ? ' unidades' : ' unidade') + (nLarva ? ' (' + nLarva + ' vira' + (nLarva > 1 ? 'm Larvas' : ' Larva') + ' de ' + NOMES[venceu] + ')' : '') + ' e recua o resto pelo painel de recuo'); }

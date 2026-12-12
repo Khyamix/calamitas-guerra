@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.17)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.18)
 
-Mesa online para testar a versão 4.17 do board game, "a Vida é tudo".
+Mesa online para testar a versão 4.18 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,11 @@ Mesa online para testar a versão 4.17 do board game, "a Vida é tudo".
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Mamíferos e 4 jogadores (4.18)
+
+- Mamíferos na mesa: Bando (+1 com 3+ unidades; Lobo conta 2), Pastorear (+1 Vida do banco por região sua com 1 de Vida), Elefante (defendendo e perdendo, sai só ele), cartas e Adaptações automáticas, inclusive o Rugido anulando a carta do adversário.
+- Com 3 ou 4 nações o mapa encolhe sozinho (até 70%) para as três colunas caberem na tela.
 
 ## Ninhada (4.17)
 
@@ -36,7 +41,7 @@ Mesa online para testar a versão 4.17 do board game, "a Vida é tudo".
 
 ## Nações e teias (4.14)
 
-- No lobby, marque de 2 a 4 nações para a mesa (Insetos, Crustáceos, Aracnídeos). O mapa usa a forma do número de nações.
+- No lobby, marque de 2 a 4 nações para a mesa (Insetos, Crustáceos, Aracnídeos, Mamíferos). O mapa usa a forma do número de nações.
 - Aracnídeos: Tecer põe teia (marcador no mapa); unidade inimiga que entra numa teia, na marcha, fica presa e sai, e a teia se desfaz. A Tecelã arma teia grátis ao fim da marcha. Emboscada, Oportunista, Lua Cheia, Seda Pegajosa, Fuga pelos Fios, Escorpião e as 3 Adaptações são automáticos.
 
 ## Tela, capital e inverno (4.12–4.13)
