@@ -1,6 +1,6 @@
 import { lojaLocal, lojaFirebase, APAGAR } from './store.js';
-import { gerarMapa, geometria } from './mapa.js?v=19';
-import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta, marcaTeia } from './arte.js?v=19';
+import { gerarMapa, geometria } from './mapa.js?v=21';
+import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta, marcaTeia } from './arte.js?v=21';
 
 const G = window.GUERRA;
 const TODAS = Object.keys(G.nacoes);
@@ -179,12 +179,13 @@ async function reagir() {
   const b = S.batalha || {};
   const lim = {};
   Object.entries(S.invasao || {}).forEach(([cap, inv]) => { const c = capitalDe(cap); if (!c || !unidadesEm(c).some((p) => p.dono === inv)) lim['invasao.' + cap] = APAGAR; });
+  if (S.perda && lugaresQuePosso().includes(S.perda.lado) && !pecasEm(S.perda.regiao).some(([, p]) => p.dono === S.perda.lado && (S.perda.exata ? forcaDe(p) === S.perda.forca : forcaDe(p) <= S.perda.forca))) lim.perda = APAGAR;
   if (S.recuo && !b.ativa && lugaresQuePosso().includes(S.recuo.lado) && !unidadesEm(S.recuo.regiao).some((p) => p.dono === S.recuo.lado)) lim.recuo = APAGAR;
   if (Object.keys(lim).length && lugaresQuePosso().length) { await mudar(lim, lim.recuo ? 'Recuo encerrado: não sobrou unidade de ' + NOMES[S.recuo.lado] + ' na região ' + S.recuo.regiao + '.' : null); return; }
   if (b.ativa && !b.revelar) {
     const parts = participantes(b);
     const quemRevela = lugaresQuePosso().includes(b.atacante) || (!S.lugares[b.atacante] && lugaresQuePosso().includes(b.defensor));
-    if (quemRevela && parts.length && parts.every((l) => b.escolheu && b.escolheu[l])) await mudar({ 'batalha.revelar': true }, 'Cartas de combate reveladas.');
+    if (!S.perda && quemRevela && parts.length && parts.every((l) => b.escolheu && b.escolheu[l])) await mudar({ 'batalha.revelar': true }, 'Cartas de combate reveladas.');
   }
   if (b.ativa && b.revelar && b.defensor === 'neutro' && !(b.mostrou && b.mostrou.neutro) && lugaresQuePosso().includes(b.atacante) && S.rebeldes) {
     const ids = Object.values(S.rebeldes.baralho || {}); let usadas = Object.assign({}, S.rebeldes.usadas);
@@ -193,7 +194,7 @@ async function reagir() {
     const todas = ids.every((x) => usadas[x]);
     const c = G.rebeldeCartas.find((x) => x.id === id);
     const pr = { 'batalha.mostrou.neutro': id, 'rebeldes.usadas': todas ? {} : usadas }; let extra = '';
-    if (id === 'r3') { const alvo = pecasEm(b.regiao).find(([, p]) => p.dono === b.atacante && forcaDe(p) === 1); if (alvo) { pr['pecas.' + alvo[0]] = APAGAR; extra = ' Armadilha: ' + rotulo(alvo[1]) + ' saiu da batalha.'; } }
+    if (id === 'r3' && pecasEm(b.regiao).some(([, p]) => p.dono === b.atacante && forcaDe(p) === 1)) { pr.perda = { regiao: b.regiao, lado: b.atacante, forca: 1, exata: true, motivo: 'Armadilha de Sucata' }; extra = ' Armadilha: ' + NOMES[b.atacante] + ' escolhe 1 unidade de força 1 que sai da batalha.'; }
     await mudar(pr, 'Os Rebeldes viraram ' + c.nome + ' (' + c.valor + ').' + extra + (todas ? ' O baralho dos Rebeldes foi embaralhado de novo.' : ''));
   }
   if (b.ativa && b.revelar) {
@@ -311,11 +312,6 @@ function iniciarArraste(ev) {
         if (n > 4) aviso('Atenção: ' + NOMES[pp.dono] + ' ficou com ' + n + ' unidades na região ' + destino + ' (o limite é 4).');
         if (inimigosEm(destino, pp.dono).length) batSel = { r: destino, atk: pp.dono };
       }
-      const tdono = destino ? teiaDe(destino) : '';
-      if (pp && destino && ehUnidade(pp) && G.nacoes[pp.dono] && !livre && tdono && tdono !== pp.dono && regiaoDe(pp) !== destino) {
-        await mudar({ ['pecas.' + pid]: APAGAR, ['teias.r' + destino]: APAGAR, ['pegos.r' + destino]: true, ['marcha.' + pid]: APAGAR }, rotulo(pp) + ' entrou na região ' + destino + ' e ficou presa na teia de ' + NOMES[tdono] + '. A teia se desfez.');
-        return;
-      }
       if (pp && destino && ehUnidade(pp) && G.nacoes[pp.dono] && !regiao(destino).capital && !inimigosEm(destino, pp.dono).length) {
         const dn = dono(destino);
         if (!dn) { pm['dominio.r' + destino] = pp.dono; msgD = NOMES[pp.dono] + ' dominou a região ' + destino + '.'; }
@@ -363,7 +359,7 @@ function alvosAcao(l) {
   const N = G.nacoes[l];
   if (N.acao.nome === 'Tecer') {
     if (teiasDe(l) >= maxTeias(l)) return [];
-    return REG().filter((r) => !teiaDe(r.id) && !inimigosEm(r.id, l).length && !(r.capital && r.capital !== l) && (dono(r.id) === l || vizinhos(r.id).some((v) => dono(v) === l))).map((r) => r.id);
+    return REG().filter((r) => !teiaDe(r.id) && !inimigosEm(r.id, l).length && (dono(r.id) === l || unidadesEm(r.id).some((p) => p.dono === l))).map((r) => r.id);
   }
   if (N.acao.nome === 'Enxamear') {
     const minhas = dominadas(l).filter((id) => !regiao(id).capital && vidaR(id) > 0 && !inimigosEm(id, l).length);
@@ -381,7 +377,11 @@ function iniciarBatalha(rid, atk) {
   const nb = { ativa: true, regiao: rid, atacante: atk, defensor: def, escolheu: {}, revelar: false, mostrou: {}, vazia: !outros.length };
   const pb = { batalha: nb, ['lutas.r' + rid]: true }; if (def === 'neutro') pb['rebeldes.atacados.r' + rid] = true; let extra = '';
   const pe = pecasEm(rid);
-  if (pe.some(([, p]) => p.dono === atk && p.t === 'tamarutaca')) { const alvo = pe.find(([, p]) => p.dono === def && forcaDe(p) === 1); if (alvo) { pb['pecas.' + alvo[0]] = APAGAR; extra = ' Tamarutaca: ' + rotulo(alvo[1]) + ' sai antes da batalha.'; } }
+  if (pe.some(([, p]) => p.dono === atk && p.t === 'tamarutaca')) {
+    const ops = pe.filter(([, p]) => p.dono === def && forcaDe(p) === 1);
+    if (ops.length && G.nacoes[def]) { pb.perda = { regiao: rid, lado: def, forca: 1, exata: true, motivo: 'Tamarutaca' }; extra = ' Tamarutaca: ' + NOMES[def] + ' escolhe 1 unidade de força 1 que sai antes da batalha.'; }
+    else if (ops.length) { pb['pecas.' + ops[0][0]] = APAGAR; extra = ' Tamarutaca: ' + rotulo(ops[0][1]) + ' sai antes da batalha.'; }
+  }
   return [pb, NOMES[atk] + ' ataca ' + NOMES[def] + ' na região ' + rid + (nb.vazia ? ' (sem unidades: defende o território)' : '') + '.' + extra];
 }
 // regiões onde a marcha de l criou combate e que ainda não foram resolvidas
@@ -425,7 +425,7 @@ function htmlAcoes() {
     <div class="secao"><div class="sec-topo"><strong>${icone('recrutar')}Recrutar</strong></div>
       ${capitalOcupada(l) ? (portas(l).length ? `<p><strong>Capital ocupada:</strong> as unidades nascem numa vizinha da capital que você domina. Onde:</p><div class="marcs">${portas(l).map((id) => `<button class="marc${ondeNasce(l) === id ? ' sel' : ''}" data-acao="nasce" data-r="${id}"><b>${id}</b> ${esc(regiao(id).nome)}</button>`).join('')}</div>` : '<p><strong>Capital ocupada</strong> e nenhuma vizinha dela é sua: não há onde recrutar.</p>') : '<p>Cada compra paga o custo e põe a unidade na capital. Ela sai de lá marchando, 1 região por vez. Limite: 4 por região.</p>'}
       <div class="marcs">${G.comuns.concat(N.unidades).map((u) => u.custo ? `<button class="marc" data-acao="comprar" data-t="${u.tipo}"><b>${u.custo}</b> ${esc(u.nome)} (força ${u.forca})</button>` : '').join('')}
-      ${e === 0 ? '<button class="marc" data-acao="gratis" data-t="recruta"><b>0</b> Recruta grátis (Ninhada)</button>' : ''}</div>
+      ${e === 0 ? `<button class="marc" data-acao="ninhada"${j.ninhada ? ' disabled' : ''}><b>0</b> Recruta grátis (Ninhada${j.ninhada ? ': já usada neste turno' : ', 1 por turno de Recrutar'})</button>` : ''}</div>
       <div class="linha-btn"><button class="btn" data-acao="fim-recrutar">Concluir Recrutar (conta o turno)</button></div></div>
     <div class="secao"><div class="sec-topo"><strong>${icone('marchar')}Marchar</strong></div>
       <p>Cada unidade anda <strong>1 região</strong> (para uma vizinha). Arraste quantas quiser e clique em <strong>Concluir Marcha</strong>. Se alguma entrou onde há inimigos ou em região viva de outra nação, a batalha começa sozinha; depois de cada batalha, clique de novo até o turno terminar. Região morta de outra nação é tomada sem batalha.${e === 3 ? ' <strong>Inverno: marchar custa 1 Vida.</strong>' : ''}</p>
@@ -435,7 +435,7 @@ function htmlAcoes() {
       <div class="marcs">${alvosAcao(l).map((id) => `<button class="marc" data-acao="acao-nacao" data-r="${id}"><b>${id}</b> ${esc(regiao(id).nome)}${N.acao.nome === 'Enxamear' ? ' · ' + vidaR(id) + ' Vida' : ''}</button>`).join('') || `<span class="nota">${N.acao.nome === 'Enxamear' && tem(l, 'feromonio') ? 'Nenhuma região possível.' : esc(N.acao.vazio)}</span>`}</div>
       <p class="nota">Clique na região: a mesa cobra ${N.acao.custo} Vida, ${esc(N.acao.nota)} e conta o turno.</p>
       <div class="linha-btn">
-      ${N.unidades.filter((u) => !u.custo).map((u) => `<button class="btn sec" data-acao="gratis" data-t="${u.tipo}">+ ${esc(u.nome)} (por efeito)</button>`).join('')}</div></div>
+      ${!livre ? '' : N.unidades.filter((u) => !u.custo).map((u) => `<button class="btn sec" data-acao="gratis" data-t="${u.tipo}">+ ${esc(u.nome)} (por efeito)</button>`).join('')}</div></div>
     <div class="secao"><div class="sec-topo"><strong>${icone('evoluir')}Evoluir</strong></div>
       <p>Escolha <strong>1 Adaptação por partida</strong>: paga em Vida, gasta o turno e vale até o fim.</p>
       <div class="adapts">${(N.adaptacoes || []).map((x) => `<div class="adapt${tem(l, x.id) ? ' tenho' : ''}"><div><strong>${esc(x.nome)}</strong> <span class="custo">${x.custo} Vida</span><br><span>${esc(x.texto)}</span></div>${tem(l, x.id) ? '<span class="tag">escolhida</span>' : (N.adaptacoes.some((y) => tem(l, y.id)) ? '' : `<button class="btn mini" data-acao="evoluir" data-id="${x.id}"${(j.reserva || 0) < x.custo ? ' disabled' : ''}>Evoluir</button>`)}</div>`).join('')}</div></div>`;
@@ -497,6 +497,13 @@ function htmlRebeldes() {
   return `<details class="reb"><summary><strong>Baralho dos Rebeldes nesta partida</strong> (${ids.filter((id) => !us[id]).length} de ${ids.length} por sair)</summary><ul>${ids.map((id) => { const c = G.rebeldeCartas.find((x) => x.id === id);
     return `<li class="${us[id] ? 'saiu' : ''}"><strong>${c.valor} · ${esc(c.nome)}</strong> — ${esc(c.texto)}${us[id] ? ' <em>(já saiu)</em>' : ''}</li>`; }).join('')}</ul></details>`;
 }
+function htmlPerda() {
+  const pd = S.perda; if (!pd) return '';
+  const ops = pecasEm(pd.regiao).filter(([, p]) => p.dono === pd.lado && (pd.exata ? forcaDe(p) === pd.forca : forcaDe(p) <= pd.forca));
+  const pode = lugaresQuePosso().includes(pd.lado);
+  return `<div class="recuo"><strong>${esc(pd.motivo[0].toUpperCase() + pd.motivo.slice(1))}: ${esc(NOMES[pd.lado])} perde 1 unidade (região ${pd.regiao})</strong>
+    ${pode ? `<p>Escolha qual sai:</p><div class="marcs">${ops.map(([id, p]) => `<button class="marc" data-acao="perda-escolher" data-id="${id}">${esc(TIPOS[p.t].nome)} (força ${forcaDe(p)})</button>`).join('')}</div>` : `<p>Aguardando ${esc(NOMES[pd.lado])} escolher.</p>`}</div>`;
+}
 function htmlRecuo() {
   const rc = S.recuo; if (!rc) return '';
   const minhas = pecasEm(rc.regiao).filter(([, p]) => p.dono === rc.lado); const pode = lugaresQuePosso().includes(rc.lado);
@@ -511,6 +518,7 @@ function htmlRecuo() {
 }
 function renderBatalha() {
   const b = S.batalha || {}; const el = $('#batalha');
+  if (S.perda) { el.innerHTML = htmlPerda() + (b.ativa ? '<p class="nota">A batalha continua depois da escolha.</p>' : (S.perda.teia ? '<p class="nota">Depois, clique de novo em Concluir Marcha.</p>' : '')); return; }
   if (!b.ativa && S.recuo) { el.innerHTML = htmlRecuo(); return; }
   if (!b.ativa) {
     el.innerHTML = `<div class="bat-linha">${icone('batalha')}<strong>Batalha</strong>
@@ -554,6 +562,7 @@ function daVez() {
   return ordem.find((l) => t(l) === min);
 }
 const fimDeTurno = (patch, l) => {
+  patch['jog.' + l + '.ninhada'] = APAGAR;
   patch.marcha = {}; patch.pegos = {}; patch.lutas = {}; patch.marchaBat = false; patch['jog.' + l + '.turnos'] = ((S.jog[l] || {}).turnos || 0) + 1;
   return patch;
 };
@@ -563,9 +572,10 @@ function spawn(patch, t, dono, rid, n = 1) {
 }
 async function acao(a, d) {
   const l = meuLugar; const j = l && S.jog[l]; const N = l && G.nacoes[l];
-  if (['colher', 'comprar', 'fim-recrutar', 'marchar', 'acao-nacao', 'evoluir'].includes(a) && l && !livre && daVez() !== l) { aviso(daVez() ? 'Não é a sua vez: agora é de ' + NOMES[daVez()] + '. (Para corrigir algo, ligue "Mover livre".)' : 'Todos já fizeram os turnos da estação: encerre-a.'); return; }
-  if ((['comprar', 'fim-recrutar'].includes(a) || (a === 'gratis' && d.t === 'recruta')) && l && capitalOcupada(l) && !portas(l).length) { aviso('Sua capital está ocupada e você não domina nenhuma vizinha livre dela: não há onde recrutar.'); return; }
-  if (['colher', 'comprar', 'gratis', 'fim-recrutar', 'acao-nacao', 'evoluir'].includes(a) && l && jaMoveu(l)) { aviso('Você já moveu unidades neste turno. Clique em Concluir Marcha, ou volte as unidades com "Mover livre" se foi engano.'); return; }
+  if (['colher', 'comprar', 'ninhada', 'fim-recrutar', 'marchar', 'acao-nacao', 'evoluir'].includes(a) && l && !livre && daVez() !== l) { aviso(daVez() ? 'Não é a sua vez: agora é de ' + NOMES[daVez()] + '. (Para corrigir algo, ligue "Mover livre".)' : 'Todos já fizeram os turnos da estação: encerre-a.'); return; }
+  if ((['comprar', 'ninhada', 'fim-recrutar'].includes(a) || (a === 'gratis' && d.t === 'recruta')) && l && capitalOcupada(l) && !portas(l).length) { aviso('Sua capital está ocupada e você não domina nenhuma vizinha livre dela: não há onde recrutar.'); return; }
+  if (['colher', 'marchar', 'acao-nacao', 'evoluir'].includes(a) && l && j && j.ninhada) { aviso('Você já começou a Recrutar neste turno (pegou a Ninhada): continue recrutando e clique em Concluir Recrutar.'); return; }
+  if (['colher', 'comprar', 'ninhada', 'gratis', 'fim-recrutar', 'acao-nacao', 'evoluir'].includes(a) && l && jaMoveu(l)) { aviso('Você já moveu unidades neste turno. Clique em Concluir Marcha, ou volte as unidades com "Mover livre" se foi engano.'); return; }
   switch (a) {
     case 'aba': aba = d.a; renderInfo(); break;
     case 'sentar': await sentar(d.l, !!d.forcar); break;
@@ -587,11 +597,29 @@ async function acao(a, d) {
       const patch = { ['jog.' + l + '.reserva']: j.reserva - u.custo }; spawn(patch, u.tipo, l, ondeNasce(l));
       await mudar(patch, quem() + ' recrutou ' + u.nome + ' (−' + u.custo + ' Vida).'); break;
     }
-    case 'gratis': { if (!cabe(l, 1)) break; const patch = {}; spawn(patch, d.t, l, ondeNasce(l) || capitalDe(l)); await mudar(patch, quem() + ' colocou ' + TIPOS[d.t].nome + ' (sem custo).'); break; }
+    case 'ninhada': {
+      if (est() !== 0) { aviso('A Ninhada só vale na primavera.'); break; }
+      if (j.ninhada) { aviso('A Ninhada dá 1 Recruta grátis por turno de Recrutar, e você já pegou o deste turno.'); break; }
+      if (!cabe(l, 1)) break; const onde = ondeNasce(l); if (!onde) { aviso('Não há onde recrutar.'); break; }
+      const patch = { ['jog.' + l + '.ninhada']: true }; spawn(patch, 'recruta', l, onde);
+      await mudar(patch, quem() + ' pegou o Recruta grátis da Ninhada.'); break;
+    }
+    case 'gratis': { if (!livre) { aviso('Ligue "Mover livre" para pôr unidades por efeito (correção).'); break; } if (!cabe(l, 1)) break; const patch = {}; spawn(patch, d.t, l, ondeNasce(l) || capitalDe(l)); await mudar(patch, quem() + ' colocou ' + TIPOS[d.t].nome + ' (sem custo).'); break; }
     case 'fim-recrutar': await mudar(fimDeTurno({}, l), quem() + ' concluiu Recrutar.'); break;
     case 'marchar': {
       if ((S.batalha || {}).ativa) { aviso('Termine a batalha primeiro.'); break; }
       if (S.recuo) { aviso('Aguarde o recuo de ' + NOMES[S.recuo.lado] + '.'); break; }
+      if (S.perda) { aviso('Primeiro escolha a unidade perdida (painel embaixo do mapa).'); break; }
+      // teias: quem entrou perde 1 unidade de força 1 ou 2, à escolha; só unidades de força 3+ rasgam a teia
+      const pre = {}; const rasgos = [];
+      for (const r of REG()) {
+        const td = teiaDe(r.id); if (!td || td === l) continue;
+        const entraram = Object.keys(S.marcha || {}).filter((pid) => S.pecas[pid] && S.pecas[pid].dono === l && regiaoDe(S.pecas[pid]) === r.id && S.marcha[pid] !== r.id);
+        if (!entraram.length) continue;
+        if (pecasEm(r.id).some(([, p]) => p.dono === l && forcaDe(p) <= 2)) { await mudar({ perda: { regiao: r.id, lado: l, forca: 2, teia: true, motivo: 'teia de ' + NOMES[td] } }, quem() + ' entrou na teia de ' + NOMES[td] + ' na região ' + r.id + ': escolha 1 unidade de força 1 ou 2 que fica presa.'); return; }
+        pre['teias.r' + r.id] = APAGAR; rasgos.push(r.id);
+      }
+      if (rasgos.length) await mudar(pre, 'Unidades grandes de ' + quem() + ' rasgaram a teia na região ' + rasgos.join(', ') + ' sem perder ninguém.');
       const cont = disputadas(l);
       if (cont.length) { const r = iniciarBatalha(cont[0], l); if (!r) break; r[0].marchaBat = true; await mudar(r[0], 'Marcha de ' + quem() + ': ' + r[1] + (cont.length > 1 ? ' Depois ainda há batalha em ' + cont.slice(1).join(', ') + '.' : '')); break; }
       const patch = {}; let msg = quem() + ' marchou.';
@@ -609,7 +637,7 @@ async function acao(a, d) {
       if ((j.reserva || 0) < custo) { aviso('Vida insuficiente para ' + N.acao.nome + '.'); break; }
       const patch = fimDeTurno({ ['jog.' + l + '.reserva']: j.reserva - custo }, l); let msg = quem() + ' usou ' + N.acao.nome + ' na região ' + rid + ' (−' + custo + ' Vida)';
       if (N.acao.nome === 'Tecer') {
-        if (!alvosAcao(l).includes(rid)) { aviso('Essa região não serve para Tecer (sua ou vizinha a uma sua, sem inimigos nem teia; máximo ' + maxTeias(l) + ' teias).'); break; }
+        if (!alvosAcao(l).includes(rid)) { aviso('Essa região não serve para Tecer (região que você domina ou com unidade sua, sem inimigos nem teia; máximo ' + maxTeias(l) + ' teias).'); break; }
         patch['teias.r' + rid] = l; msg += ': uma teia foi armada.';
       }
       if (N.acao.nome === 'Enxamear') {
@@ -632,6 +660,12 @@ async function acao(a, d) {
       const r = iniciarBatalha(Number($('#bat-reg').value), $('#bat-atk').value); if (!r) break;
       await mudar(r[0], r[1]); break;
     }
+    case 'perda-escolher': {
+      const pd = S.perda; const p = pd && S.pecas[d.id]; if (!p || p.dono !== pd.lado) break;
+      const patch = { ['pecas.' + d.id]: APAGAR, perda: APAGAR };
+      if (pd.teia) { patch['teias.r' + pd.regiao] = APAGAR; patch['pegos.r' + pd.regiao] = true; }
+      await mudar(patch, NOMES[pd.lado] + ' perdeu ' + rotulo(p) + ' (' + pd.motivo + ')' + (pd.teia ? '; a teia se desfez' : '') + '.'); break;
+    }
     case 'recuo-tirar': {
       const rc = S.recuo; if (!rc || !S.pecas[d.id]) break;
       if (rc.larvas > 0 && unidadesDe(rc.para) < limiteDe(rc.para)) {
@@ -653,10 +687,11 @@ async function acao(a, d) {
       await mudar(fimDeTurno({ ['jog.' + l + '.reserva']: j.reserva - ad.custo, ['jog.' + l + '.adapt.' + ad.id]: true }, l), quem() + ' evoluiu: ' + ad.nome + ' (−' + ad.custo + ' Vida). ' + ad.texto); break;
     }
     case 'nasce': recrutaEm = Number(d.r); renderPainel(); break;
-    case 'livre': livre = !livre; renderLivre(); break;
+    case 'livre': livre = !livre; renderLivre(); renderPainel(); break;
     case 'dom-limpar': await mudar({ ['dominio.r' + d.r]: APAGAR }, quem() + ' tirou o domínio da região ' + d.r + ' (correção).'); break;
     case 'bat-revelar': await mudar({ 'batalha.revelar': true }, quem() + ' revelou as cartas.'); break;
     case 'bat-fim': {
+      if (S.perda) { aviso('Primeiro escolha a unidade perdida.'); break; }
       const b = S.batalha; const atkV = d.v === 'atk'; const venceu = atkV ? b.atacante : b.defensor; const perdeu = atkV ? b.defensor : b.atacante;
       const R = regiao(b.regiao); const capital = !!R.capital; const mostrou = b.mostrou || {};
       const cv = mostrou[venceu] || ''; const cp = mostrou[perdeu] || ''; const rc = mostrou.neutro || '';

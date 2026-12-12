@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.15)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.17)
 
-Mesa online para testar a versão 4.15 do board game, "a Vida é tudo".
+Mesa online para testar a versão 4.17 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,16 @@ Mesa online para testar a versão 4.15 do board game, "a Vida é tudo".
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Ninhada (4.17)
+
+- O Recruta grátis da primavera vale 1 vez por turno de Recrutar, só na sua vez; depois dele, o turno é de Recrutar.
+- Os botões "por efeito" (Larva, Guarda) só aparecem com Mover livre ligado (correção).
+
+## Teia e escolha de perdas (4.16)
+
+- Teia: só em região que você domina ou onde tem unidade (não em vizinhas). Resolvida ao Concluir Marcha. Quem entrou escolhe 1 unidade de força 1 ou 2 que fica presa; se só entraram unidades de força 3+, a teia rasga sem matar.
+- Quem perde unidade escolhe qual (painel embaixo do mapa): vale para teia, Tamarutaca e Armadilha de Sucata.
 
 ## Flanco e reserva (4.15)
 
