@@ -1,6 +1,6 @@
 import { lojaLocal, lojaFirebase, APAGAR } from './store.js';
-import { gerarMapa, geometria } from './mapa.js?v=28';
-import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta, marcaTeia, marcaMaldicao } from './arte.js?v=28';
+import { gerarMapa, geometria } from './mapa.js?v=29';
+import { ficha, folha, icone, glifo, ESTACAO, fundoTerreno, fundoCapital, arteCarta, marcaTeia, marcaMaldicao } from './arte.js?v=29';
 
 const G = window.GUERRA;
 const TODAS = Object.keys(G.nacoes);
@@ -390,18 +390,17 @@ function iniciarArraste(ev) {
         const juntas = unidadesEm(orig).filter((q) => q.dono === pp.dono).length + Object.entries(S.marcha || {}).filter(([id, o]) => o === orig && S.pecas[id] && S.pecas[id].dono === pp.dono && regiaoDe(S.pecas[id]) !== orig).length;
         const voo = G.nacoes[pp.dono].voo ? (tem(pp.dono, 'termicas') ? 3 : G.nacoes[pp.dono].voo) : 0;
         const rapida = (pp.t === 'vespa' && tem(pp.dono, 'asas')) || pp.t === 'hibrido' || (tem(pp.dono, 'correnteza') && regiao(orig) && regiao(orig).terreno === 'agua') || (tem(pp.dono, 'migracao') && juntas >= 3);
-        const passos = voo || (G.passosMarcha || 2) + (rapida ? 1 : 0);
+        const passos = voo || (G.passosMarcha || 1) + (rapida ? 1 : 0);
         if (!(S.marcha || {})[pid] && pp.novo && pp.novo === chaveTurno(pp.dono)) { aviso('Unidade que nasceu neste turno ainda não anda.'); renderMapa(); return; }
-        if (feitas(pp.dono).marchar) { aviso('Você já marchou neste turno.'); renderMapa(); return; }
         const veta = (v) => (pp.t === 'mecha' && regiao(v).terreno === 'floresta') || (pp.t === 'kraken' && !agua(v) && !(tem(pp.dono, 'ventosas') && vizinhos(v).some(agua)));
         if (destino !== orig && veta(destino)) { aviso(pp.t === 'mecha' ? 'O Mecha não entra em floresta.' : 'O Kraken só entra em água' + (tem(pp.dono, 'ventosas') ? ' ou em região vizinha da água' : '') + '.'); renderMapa(); return; }
-        // estrada: só as suas terras (dominadas antes desta marcha, sem inimigo e sem teia alheia) deixam seguir; entrar em outra região encerra o movimento. O Voo passa por cima de tudo.
-        const passa = (v) => !veta(v) && (voo || (dono(v) === pp.dono && !(S.novasDom || {})['r' + v] && !inimigosEm(v, pp.dono).length && !(teiaDe(v) && teiaDe(v) !== pp.dono)));
+        // de passagem só por regiões onde a unidade poderia parar sem batalha: sem inimigos, sem teia alheia e não viva de outra nação (o Voo passa por cima de tudo)
+        const passa = (v) => !veta(v) && (voo || (!inimigosEm(v, pp.dono).length && !(teiaDe(v) && teiaDe(v) !== pp.dono) && !(dono(v) && dono(v) !== pp.dono && (regiao(v).capital || vidaR(v) > 0))));
         const alcance = new Set(vizinhos(orig)); let borda = [...alcance];
         for (let k = 1; k < passos; k++) { const nova = []; borda.filter(passa).forEach((v) => vizinhos(v).forEach((w) => { if (!alcance.has(w)) { alcance.add(w); nova.push(w); } })); borda = nova; }
         const rio = (S.jog[pp.dono] || {}).rio && agua(orig) && agua(destino) && destino !== orig && !vizinhos(orig).includes(destino);
         if (rio && !(S.marcha || {})[pid] && rioUsados(pp.dono) >= maxRio(pp.dono)) { aviso('Rio Abaixo: já foram ' + maxRio(pp.dono) + ' unidades neste turno.'); renderMapa(); return; }
-        if (orig && destino !== orig && !alcance.has(destino) && !rio) { aviso('A região ' + destino + ' está fora do alcance: ' + (voo ? 'as Aves voam até ' + passos + ' regiões.' : 'a unidade anda até ' + passos + ' regiões pelas suas terras, e entrar numa região que não é sua encerra o movimento.') + ' (Para corrigir algo, ligue "Mover livre".)'); renderMapa(); return; }
+        if (orig && destino !== orig && !alcance.has(destino) && !rio) { aviso('A região ' + destino + ' está fora do alcance: ' + (voo ? 'as Aves voam até ' + passos + ' regiões.' : passos > 1 ? 'esta unidade anda até ' + passos + ' regiões, sem atravessar região com inimigo, teia ou território vivo de outra nação.' : 'cada unidade anda 1 região por Marcha (marche de novo na segunda ação para ir mais longe).') + ' (Para corrigir algo, ligue "Mover livre".)'); renderMapa(); return; }
         if (orig && destino !== orig && !((S.marcha || {})[pid]) && pp.dono === daVez()) pm['marcha.' + pid] = orig;
       }
       if (pp && destino && ehUnidade(pp) && pp.dono !== 'neutro') {
@@ -413,7 +412,7 @@ function iniciarArraste(ev) {
         const dn = dono(destino);
         if (!dn) { pm['dominio.r' + destino] = pp.dono; if (!livre) pm['novasDom.r' + destino] = true; msgD = NOMES[pp.dono] + ' dominou a região ' + destino + '.'; }
         else if (dn !== pp.dono && vidaR(destino) === 0) { pm['dominio.r' + destino] = pp.dono; if (!livre) pm['novasDom.r' + destino] = true; msgD = NOMES[pp.dono] + ' tomou a região morta ' + destino + ' sem resistência.'; }
-        else if (dn !== pp.dono) { aviso('A região ' + destino + ' é de ' + NOMES[dn] + '. Ao Concluir Marcha haverá batalha: sem unidades lá, quem defende vale só o apoio e uma carta.'); batSel = { r: destino, atk: pp.dono }; }
+        else if (dn !== pp.dono) { aviso('A região ' + destino + ' é de ' + NOMES[dn] + '. Ao Concluir Marcha haverá batalha: sem unidades lá, quem defende vale o território (+1, ou +2 no inverno), o apoio e uma carta.'); batSel = { r: destino, atk: pp.dono }; }
       }
       await mudar(pm, msgD);
     }
@@ -559,8 +558,8 @@ function htmlAcoes() {
       <div class="marcs">${G.comuns.concat(N.unidades).map((u) => u.custo ? `<button class="marc" data-acao="comprar" data-t="${u.tipo}"><b>${custoU(l, u)}</b> ${esc(u.nome)} (força ${u.forca})</button>` : '').join('')}
 </div>${e === 0 ? '<p class="nota"><strong>Ninhada:</strong> ao clicar em Concluir Recrutar, você ganha 1 Recruta grátis (mesmo sem comprar nada).</p>' : ''}
       <div class="linha-btn"><button class="btn" data-acao="fim-recrutar">Concluir Recrutar (conta 1 ação)</button></div></div>
-    <div class="secao${fz('marchar')}"><div class="sec-topo"><strong>${icone('marchar')}Marchar</strong>${selo('marchar')}</div>
-      <p>Cada unidade anda <strong>até ${G.passosMarcha} regiões pelas suas terras</strong>; entrar numa região que não é sua encerra o movimento. Unidade recrutada neste turno não anda. Arraste quantas quiser e clique em <strong>Concluir Marcha</strong>. Se alguma entrou onde há inimigos ou em região viva de outra nação, a batalha começa sozinha; depois de cada batalha, clique de novo até a marcha terminar. Região morta de outra nação é tomada sem batalha.${e === 3 ? ' <strong>Inverno: marchar custa 1 Vida.</strong>' : ''}</p>
+    <div class="secao"><div class="sec-topo"><strong>${icone('marchar')}Marchar</strong>${f.marchar ? '<span class="selo-livre">pode marchar de novo</span>' : ''}</div>
+      <p>Cada unidade anda <strong>1 região</strong>. Marchar é a única ação que pode ser feita <strong>2 vezes no turno</strong>: na segunda, quem acabou de chegar anda de novo. Unidade recrutada neste turno não anda. Arraste quantas quiser e clique em <strong>Concluir Marcha</strong>. Se alguma entrou onde há inimigos ou em região viva de outra nação, a batalha começa sozinha; depois de cada batalha, clique de novo até a marcha terminar. Região morta de outra nação é tomada sem batalha.${e === 3 ? ' <strong>Inverno: marchar custa 1 Vida.</strong>' : ''}</p>
       ${N.unidades.some((u) => u.tipo === 'tecela') && tecelasArmam(l).length ? `<p class="nota"><strong>Tecelãs:</strong> ao concluir, armam teia na região ${tecelasArmam(l).join(', ')}.</p>` : ''}
       <div class="linha-btn"><button class="btn" data-acao="marchar">Concluir Marcha${e === 3 ? ' (−1 Vida)' : ''}</button></div></div>
     <div class="secao propria${N.acao.livre ? (j.hab ? ' feita' : '') : fz('acao')}"><div class="sec-topo"><strong>${glifo(l)}${esc(N.acao.nome)}</strong>${N.acao.livre ? (j.hab ? '<span class="selo-feita">usada neste turno</span>' : '<span class="selo-livre">livre · 1 vez por turno</span>') : selo('acao')}</div>
@@ -608,7 +607,7 @@ function bonus(b, lado) {
 }
 function bonusBase(b, lado) {
   const r = regiao(b.regiao); const e = est(); const itens = [];
-  if (b.vazia && lado === b.defensor) { const a = apoio(b.regiao, lado); return a ? [['apoio', a]] : []; }
+  if (b.vazia && lado === b.defensor) { const a = apoio(b.regiao, lado); const t = est() === 3 ? G.defesaVaziaInverno : G.defesaVazia; return [['território', t]].concat(a ? [['apoio', a]] : []); }
   const minhasB = unidadesEm(b.regiao).filter((p) => p.dono === lado); const conta2 = (t) => minhasB.filter((p) => p.t === t).length;
   if (lado === 'repteis') { if (e === 1 || r.terreno === 'deserto') itens.push(['Sangue-frio', 1]); if (e === 3 && !tem(lado, 'couraca')) itens.push(['inverno', -1]); }
   if (conta2('crocodilo') && agua(r.id)) itens.push(['Crocodilo', 1]);
@@ -791,7 +790,7 @@ async function acao(a, d) {
   if (['colher', 'comprar', 'fim-recrutar', 'acao-nacao', 'evoluir'].includes(a) && l && j && j.rio && !livre) { aviso('Rio Abaixo ativo: sua próxima ação é Marchar. Mova e clique em Concluir Marcha.'); return; }
   if (['colher', 'marchar', 'evoluir'].includes(a) && l && j && j.ninhada && !livre || (a === 'acao-nacao' && l && j && j.ninhada && !livre && N.acao.nome !== 'Desembarque')) { aviso('Você já começou a Recrutar neste turno: continue recrutando e clique em Concluir Recrutar.'); return; }
   if (['colher', 'comprar', 'ninhada', 'gratis', 'fim-recrutar', 'acao-nacao', 'evoluir'].includes(a) && l && jaMoveu(l) && !livre) { aviso('Você já moveu unidades neste turno. Clique em Concluir Marcha, ou volte as unidades com "Mover livre" se foi engano.'); return; }
-  const tipoDe = { colher: 'colher', comprar: 'recrutar', ninhada: 'recrutar', 'fim-recrutar': 'recrutar', marchar: 'marchar', evoluir: 'evoluir' }[a] || (a === 'acao-nacao' && N && !N.acao.livre ? 'acao' : '');
+  const tipoDe = { colher: 'colher', comprar: 'recrutar', ninhada: 'recrutar', 'fim-recrutar': 'recrutar', evoluir: 'evoluir' }[a] || (a === 'acao-nacao' && N && !N.acao.livre ? 'acao' : '');
   if (tipoDe && l && j && feitas(l)[tipoDe] && !livre) { aviso('Você já fez ' + NOME_ACAO[tipoDe] + ' neste turno. A segunda ação tem que ser outra.'); return; }
   switch (a) {
     case 'aba': aba = d.a; renderInfo(); break;
@@ -868,7 +867,6 @@ async function acao(a, d) {
       const custo = custoAcao(l);
       if ((j.reserva || 0) < custo) { aviso('Vida insuficiente para ' + N.acao.nome + '.'); break; }
       if (N.acao.livre && j.hab && !livre) { aviso(nm + ' é livre, mas só 1 vez por turno, e você já usou.'); break; }
-      if (nm === 'Rio Abaixo' && feitas(l).marchar && !livre) { aviso('Você já marchou neste turno: Rio Abaixo só serve antes da Marcha.'); break; }
       if (nm === 'Desembarque' && feitas(l).recrutar && !livre) { aviso('Você já recrutou neste turno: Desembarque só serve antes do Recrutar.'); break; }
       if (nm === 'Rio Abaixo') { if (j.rio) break; await mudar({ ['jog.' + l + '.rio']: true, ['jog.' + l + '.hab']: true }, quem() + ' usou Rio Abaixo: neste turno, até ' + maxRio(l) + ' unidades vão de uma água para qualquer outra.'); break; }
       if (nm === 'Desembarque') { if (j.desemb) break; if (!alvosAcao(l).includes(rid)) { aviso('Desembarque só numa região sua, sem inimigos (não a capital).'); break; }

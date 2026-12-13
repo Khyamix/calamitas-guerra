@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '5.3',
+  versao: '5.4',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -68,7 +68,8 @@ window.GUERRA = {
   pontosAdaptacao: 2,
   pontoDominio: 1,
   acoesPorTurno: 2,
-  passosMarcha: 2, // pelas suas terras; entrar em região que não é sua encerra o movimento
+  passosMarcha: 1, // Marchar pode ser feita 2 vezes no turno
+  defesaVazia: 1, defesaVaziaInverno: 2, // território sem unidades se defende com isto + apoio + carta
   limiteRegiao: 4, limiteCapital: 6, // unidades de uma nação por região (a própria capital aceita 6)
   tetoTributo: 3, apoioMax: 2, flancoMax: 2, // flanco: +1 por região de origem do ataque além da primeira
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
@@ -105,7 +106,7 @@ window.GUERRA = {
       ],
       // adaptações: compradas com Vida (conta como ação), uma vez cada, valem até o fim da partida
       adaptacoes: [
-        { id: 'asas', nome: 'Asas', custo: 3, texto: 'As Vespas andam 1 região a mais por Marcha.' },
+        { id: 'asas', nome: 'Asas', custo: 3, texto: 'As Vespas andam até 2 regiões por Marcha.' },
         { id: 'feromonio', nome: 'Feromônio', custo: 2, texto: 'Enxamear também vale numa região viva sem dono vizinha a uma sua; as Larvas a dominam.' },
         { id: 'sentinelas', nome: 'Sentinelas', custo: 2, texto: '+1 de força quando defendem numa região com Larva sua.' },
       ],
@@ -128,7 +129,7 @@ window.GUERRA = {
       ],
       adaptacoes: [
         { id: 'exoesqueleto', nome: 'Exoesqueleto', custo: 2, texto: 'Em muda, a Guarda de Coral tem força 1, e não 0.' },
-        { id: 'correnteza', nome: 'Correnteza', custo: 3, texto: 'Unidades que começam a Marcha em água andam 1 região a mais.' },
+        { id: 'correnteza', nome: 'Correnteza', custo: 3, texto: 'Unidades que começam a Marcha em água andam até 2 regiões.' },
         { id: 'mareviva', nome: 'Maré Viva', custo: 3, texto: 'No fim das estações que recuperam Vida, as regiões de água que você domina ganham +1 a mais (máximo 4).' },
       ],
       cartas: [
@@ -171,7 +172,7 @@ window.GUERRA = {
       adaptacoes: [
         { id: 'matilha', nome: 'Matilha', custo: 2, texto: 'Cada compra de Lobo traz 2 Lobos.' },
         { id: 'pastolargo', nome: 'Pasto Largo', custo: 2, texto: 'Pastorear vale em regiões suas com até 2 de Vida.' },
-        { id: 'migracao', nome: 'Migração', custo: 3, texto: 'Quando 3 ou mais unidades suas saem da mesma região, elas andam 1 região a mais.' },
+        { id: 'migracao', nome: 'Migração', custo: 3, texto: 'Quando 3 ou mais unidades suas saem da mesma região, elas andam até 2 regiões.' },
       ],
       cartas: [
         { id: 'm1', valor: 0, nome: 'Estouro da Manada', texto: '+1 para cada unidade sua acima de 2 na batalha.' },
@@ -267,7 +268,7 @@ window.GUERRA = {
     },
     aves: {
       nome: 'Aves', papel: 'Mediadoras e dispersoras', cor: '#c99a06', capitalNome: 'Ninho dos Picos', capitalTerreno: 'floresta', colheita: 1, limiteUnidades: 10, voo: 2,
-      traco: 'Voo: as Aves voam até 2 regiões em qualquer direção, por cima de inimigos, teias e terras alheias.',
+      traco: 'Voo: as Aves marcham até 2 regiões, passando por cima de inimigos e teias.',
       acao: { nome: 'Semear', custo: 1, semAlvo: true, texto: 'Pague 1 Vida e dê +1 de Vida a até 2 regiões vivas onde há Aves (máximo 4); a mesa escolhe as de menos Vida.', vazio: 'Nenhuma região viva com Aves.', nota: 'semeia' },
       unidades: [
         { tipo: 'arara', nome: 'Arara Semeadora', forca: 1, custo: 2, rot: 'Ar', texto: 'No fim da estação, a região viva onde ela está ganha +1 de Vida.' },
@@ -312,7 +313,7 @@ window.GUERRA = {
       traco: 'Contaminação: ao Colher, pegam 1 Vida do banco por região morta que dominam (contando no limite de regiões).',
       acao: { nome: 'Mutar', custo: 1, texto: 'Pague 1 Vida e troque 1 unidade comum sua pela seguinte (Recruta vira Guerreiro; Guerreiro vira Campeão).', vazio: 'Nenhuma unidade comum para mutar.', nota: 'muta a unidade' },
       unidades: [
-        { tipo: 'hibrido', nome: 'Híbrido', forca: 1, custo: 2, rot: 'Hi', texto: 'Anda 1 região a mais por Marcha (asas).' },
+        { tipo: 'hibrido', nome: 'Híbrido', forca: 1, custo: 2, rot: 'Hi', texto: 'Marcha até 2 regiões (asas).' },
         { tipo: 'colosso', nome: 'Colosso Radioativo', forca: 4, custo: 5, rot: 'Cl', texto: 'No fim da estação, a região onde está perde 1 de Vida.' },
       ],
       adaptacoes: [

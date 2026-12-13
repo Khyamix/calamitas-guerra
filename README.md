@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.3)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.4)
 
-Mesa online para testar a versão 5.3 do board game, "a Vida é tudo".
+Mesa online para testar a versão 5.4 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,11 @@ Mesa online para testar a versão 5.3 do board game, "a Vida é tudo".
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Mudanças da 5.4
+
+- **Marcha volta a 1 região por unidade** (as rápidas andam 2), mas **Marchar pode ser feita 2 vezes no turno**: na segunda, quem acabou de chegar anda de novo. Substitui a marcha "pelas suas terras" da 5.3.
+- **Território vazio se defende:** +1 (+2 no inverno), além do apoio e da carta.
 
 ## Mudanças da 5.3
 
