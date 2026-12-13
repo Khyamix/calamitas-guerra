@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.0)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.2)
 
-Mesa online para testar a versão 5.0 do board game, "a Vida é tudo".
+Mesa online para testar a versão 5.2 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,20 @@ Mesa online para testar a versão 5.0 do board game, "a Vida é tudo".
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Mudanças da 5.2
+
+- **Encerrar estação:** quando todos fizeram os turnos, um botão grande cobre o mapa e o painel de ações some, para não clicar em ação por engano.
+- **SUA VEZ** pulsando no topo e no painel de ações; contador de **unidades em campo / limite** ao lado da reserva (fica vermelho no limite).
+- Botão **← Início** na mesa e **Voltar para a mesa** na tela inicial.
+- **Recuperar carta:** quem perde atacando não perde a chance ao concluir a marcha; vale até o fim do seu próximo turno.
+- **Amaldiçoar (Répteis):** a região amaldiçoada não paga Tributo ao dono, e a Vida que ela perde vai para a reserva dos Répteis.
+- **Muda (Crustáceos):** a Guarda de Coral fica mole só até o fim do próximo turno dos Crustáceos, não a estação toda.
+- **Evoluir vale 2 pontos** no fim do jogo.
+
+## Fim de jogo (5.1)
+
+Quando a partida acaba, o painel de ações vira o placar final (vencedora, reserva, Vida das regiões e pontos; empate decidido por quem domina mais regiões) e as ações e o arraste das peças ficam travados. O mapa e o registro continuam para conferir.
 
 ## As 11 nações na mesa (5.0)
 

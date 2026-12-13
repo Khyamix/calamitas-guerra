@@ -212,3 +212,36 @@ h1{font-size:48px;line-height:1}h2{font-size:26px}h3{font-size:18px;margin:14px 
 .pl-barra i{display:block;height:100%;border-radius:6px;transition:width .5s}
 .pl-linha.mundo .pl-barra i{background:#5fa33f}
 .pl-barra b{position:absolute;top:-3px;width:3px;height:16px;background:#c0392b;border-radius:2px}
+
+/* fim do jogo */
+.final{display:flex;flex-direction:column;gap:10px}
+.final-venc{display:flex;align-items:center;gap:10px;font:700 26px/1.1 Oswald,sans-serif;color:var(--cor);margin:0}
+.final-venc svg{width:40px;height:40px}
+.final-tab{border-collapse:collapse;width:100%;font-size:15px}
+.final-tab th{text-align:right;font-weight:600;color:#6b6152;border-bottom:1px solid #cfc3a8;padding:4px 6px}
+.final-tab th:first-child,.final-tab td:first-child{text-align:left}
+.final-tab td{text-align:right;padding:6px;border-bottom:1px solid #e6dcc6}
+.final-tab td:first-child{border-left:5px solid var(--cor)}
+.final .btn{align-self:flex-start;text-decoration:none}
+#batalha:empty{display:none}
+
+/* 5.2: vez, unidades, encerrar estação */
+.unid-topo{display:flex;align-items:center;gap:8px;background:#eef1f6;border:2px solid #5d6d7e;border-radius:12px;padding:4px 12px;font-size:14px}
+.unid-topo:empty{display:none}
+.unid-topo strong{font-size:24px;line-height:1;color:#2b3a4a}.unid-topo strong small{font-size:15px;color:#5d6d7e}
+.unid-topo .u-barra{display:block;width:60px;height:8px;border-radius:4px;background:#d5dbe3;overflow:hidden}.unid-topo .u-barra b{display:block;height:100%;background:#5d6d7e}
+.unid-topo.cheio{background:#fbe9e7;border-color:#c0392b}.unid-topo.cheio strong{color:#c0392b}.unid-topo.cheio .u-barra b{background:#c0392b}
+.lim-un{margin-left:auto;font-size:13px;font-weight:600;color:#5d6d7e;background:#eef1f6;border-radius:6px;padding:1px 8px}.lim-un.cheio{color:#fff;background:#c0392b}
+#vez .sua{font-size:17px;padding:4px 12px;letter-spacing:.04em;animation:pulsa-vez 1.4s ease-in-out infinite}
+@keyframes pulsa-vez{0%,100%{box-shadow:0 0 0 0 rgba(176,72,32,.55)}50%{box-shadow:0 0 0 7px rgba(176,72,32,0)}}
+body.sua-vez #painel{outline:4px solid var(--ferrugem);outline-offset:-4px;border-radius:14px}
+.faixa-vez{background:var(--ferrugem);color:#fff;font:700 20px/1.1 Oswald,sans-serif;letter-spacing:.05em;text-align:center;border-radius:10px;padding:10px;margin-bottom:10px;animation:pulsa-vez 1.4s ease-in-out infinite}
+.faixa-espera{background:#efe8da;border:1px dashed #b9a98a;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+.aguarda{background:#f6efe1;border:2px dashed #b9a98a;border-radius:12px;padding:14px}
+.mapa-caixa{position:relative;display:flow-root}
+.encerrar{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(30,26,20,.45);border-radius:14px;backdrop-filter:blur(1px)}
+.encerrar[hidden]{display:none}
+.enc-caixa{background:var(--papel,#fbf6ea);border:3px solid var(--tinta,#2a241d);border-radius:16px;padding:20px 26px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35);max-width:80%}
+.enc-caixa p{margin:4px 0}
+.enc-btn{font:700 24px/1.1 Oswald,sans-serif;padding:16px 30px;margin:10px 0;background:var(--ferrugem);border-color:var(--ferrugem);animation:pulsa-vez 1.4s ease-in-out infinite}
+.enc-btn:hover{background:#8f3a1a}

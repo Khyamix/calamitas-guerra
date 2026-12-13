@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '5.0',
+  versao: '5.2',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -65,6 +65,7 @@ window.GUERRA = {
   saqueChefe: 3,
   // batalha
   // território: Tributo no fim da estação (regiões dominadas, vivas, não colhidas) e Apoio na defesa
+  pontosAdaptacao: 2,
   limiteRegiao: 4, limiteCapital: 6, // unidades de uma nação por região (a própria capital aceita 6)
   tetoTributo: 3, apoioMax: 2, flancoMax: 2, // flanco: +1 por região de origem do ataque além da primeira
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
@@ -117,13 +118,13 @@ window.GUERRA = {
       nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capitalNome: 'Cidadela de Tongata', capitalTerreno: 'agua', precisaAgua: true, colheita: 1, limiteUnidades: 8,
       bonusDefesaAgua: 1, capitalColher: 2, // a capital rende 2 ao Colher (os Insetos, 1)
       traco: 'Carapaça: +1 de força quando defendem em água ou na capital (a cidadela conta como água).',
-      acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim da estação.', vazio: 'Nenhum Guerreiro seu em campo.', nota: 'troca 1 Guerreiro por uma Guarda de Coral em muda (força 0 até o fim da estação)' },
+      acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim do seu próximo turno.', vazio: 'Nenhum Guerreiro seu em campo.', nota: 'troca 1 Guerreiro por uma Guarda de Coral em muda (força 0 até o fim do seu próximo turno)' },
       unidades: [
-        { tipo: 'guarda', nome: 'Guarda de Coral', forca: 3, custo: null, rot: 'G', texto: 'Só pela Muda (força 0 até o fim da estação). Ao perder, só é tirada se for a única unidade.' },
+        { tipo: 'guarda', nome: 'Guarda de Coral', forca: 3, custo: null, rot: 'G', texto: 'Só pela Muda (força 0 até o fim do seu próximo turno). Ao perder, só é tirada se for a única unidade.' },
         { tipo: 'tamarutaca', nome: 'Tamarutaca', forca: 2, custo: 4, rot: 'T', texto: 'Quando ataca, 1 unidade de força 1 do defensor sai antes da batalha.' },
       ],
       adaptacoes: [
-        { id: 'exoesqueleto', nome: 'Exoesqueleto', custo: 2, texto: 'A Guarda de Coral sai da Muda com força 1, e não 0.' },
+        { id: 'exoesqueleto', nome: 'Exoesqueleto', custo: 2, texto: 'Em muda, a Guarda de Coral tem força 1, e não 0.' },
         { id: 'correnteza', nome: 'Correnteza', custo: 3, texto: 'Unidades que começam a Marcha em água (ou na capital) andam até 2 regiões.' },
         { id: 'mareviva', nome: 'Maré Viva', custo: 3, texto: 'No fim das estações que recuperam Vida, as regiões de água que você domina ganham +1 a mais (máximo 4).' },
       ],
@@ -180,7 +181,7 @@ window.GUERRA = {
     repteis: {
       nome: 'Répteis', papel: 'Sol, sangue-frio e maldições', cor: '#b5651d', capitalNome: 'Templo do Sol', capitalTerreno: 'deserto', colheita: 1, limiteUnidades: 10,
       traco: 'Sangue-frio: +1 de força no verão e em região de deserto; −1 no inverno.',
-      acao: { nome: 'Amaldiçoar', custo: 1, texto: 'Pague 1 Vida e ponha 1 maldição numa região de outra nação vizinha a uma sua. No fim da estação, ela perde 1 de Vida e a maldição sai.', vazio: 'Nenhuma região de outra nação vizinha a uma sua.', nota: 'põe 1 maldição lá' },
+      acao: { nome: 'Amaldiçoar', custo: 1, texto: 'Pague 1 Vida e ponha 1 maldição numa região de outra nação vizinha a uma sua. Enquanto amaldiçoada, ela não paga Tributo ao dono; no fim da estação perde 1 de Vida, que vai para a sua reserva, e a maldição sai.', vazio: 'Nenhuma região de outra nação vizinha a uma sua.', nota: 'põe 1 maldição lá' },
       unidades: [
         { tipo: 'crocodilo', nome: 'Crocodilo', forca: 3, custo: 4, rot: 'Cr', texto: '+1 de força em região de água.' },
         { tipo: 'tartus', nome: 'Ancião Tartus', forca: 1, custo: 3, rot: 'AT', texto: 'Enquanto estiver no mapa, Amaldiçoar não custa Vida.' },
@@ -188,7 +189,7 @@ window.GUERRA = {
       adaptacoes: [
         { id: 'ovossol', nome: 'Ovos ao Sol', custo: 2, texto: 'No verão, cada compra no Recrutar custa 1 a menos (mínimo 1).' },
         { id: 'couraca', nome: 'Couraça', custo: 3, texto: 'O −1 do inverno não vale.' },
-        { id: 'peconha', nome: 'Peçonha', custo: 2, texto: 'A maldição tira 2 de Vida, e não 1.' },
+        { id: 'peconha', nome: 'Peçonha', custo: 2, texto: 'A maldição tira 2 de Vida (e você ganha 2), e não 1.' },
       ],
       cartas: [
         { id: 'e1', valor: 0, nome: 'Banho de Sol', texto: '+2 no verão ou em região de deserto.' },
