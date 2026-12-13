@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.2)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.3)
 
-Mesa online para testar a versão 5.2 do board game, "a Vida é tudo".
+Mesa online para testar a versão 5.3 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,16 @@ Mesa online para testar a versão 5.2 do board game, "a Vida é tudo".
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Mudanças da 5.3
+
+- **Duas ações diferentes por turno** (Colher, Recrutar, Marchar, ação da nação, Evoluir), nunca a mesma duas vezes; "Encerrar turno" depois de uma, se quiser.
+- **Unidade recrutada não anda no mesmo turno.**
+- **Marcha pelas suas terras:** até 2 regiões por regiões que você já dominava; entrar numa que não é sua encerra o movimento. Unidades rápidas andam 1 a mais; o Voo ignora a regra.
+- **Ações livres** (1 vez por turno, não gastam ação): Muda, Tecer, Pastorear, Amaldiçoar (sempre 1 Vida), Rio Abaixo, Controle Mental, Desembarque. Ancião Tartus: o dono não colhe região amaldiçoada.
+- **Quem perde a batalha tira 1 unidade**, atacando ou defendendo.
+- **Efeitos iguais de unidade não somam** numa batalha. **Campeão custa 3.**
+- **Pontos:** +1 por região dominada, viva ou morta (sem a capital).
 
 ## Mudanças da 5.2
 

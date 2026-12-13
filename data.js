@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '5.2',
+  versao: '5.3',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -53,7 +53,7 @@ window.GUERRA = {
   comuns: [
     { tipo: 'recruta', nome: 'Recruta', forca: 1, custo: 1, rot: '1' },
     { tipo: 'guerreiro', nome: 'Guerreiro', forca: 2, custo: 2, rot: '2' },
-    { tipo: 'campeao', nome: 'Campeão', forca: 3, custo: 4, rot: '3' },
+    { tipo: 'campeao', nome: 'Campeão', forca: 3, custo: 3, rot: '3' },
   ],
   rebelde: { tipo: 'rebelde', nome: 'Rebelde', forca: 1, rot: 'R' },
   chefe: { tipo: 'chefe', nome: 'Chefe Rebelde', forca: 3, rot: 'C' },
@@ -66,12 +66,15 @@ window.GUERRA = {
   // batalha
   // território: Tributo no fim da estação (regiões dominadas, vivas, não colhidas) e Apoio na defesa
   pontosAdaptacao: 2,
+  pontoDominio: 1,
+  acoesPorTurno: 2,
+  passosMarcha: 2, // pelas suas terras; entrar em região que não é sua encerra o movimento
   limiteRegiao: 4, limiteCapital: 6, // unidades de uma nação por região (a própria capital aceita 6)
   tetoTributo: 3, apoioMax: 2, flancoMax: 2, // flanco: +1 por região de origem do ataque além da primeira
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
   pilhagemAtacante: 2, // o atacante vencedor pega isto da reserva do perdedor
   pilhagemDefensor: 2, // o defensor vencedor pega isto da reserva do atacante
-  unidadesPerdaAtacante: 2, // atacante que perde tira isto de unidades
+  unidadesPerdaAtacante: 1, // atacante que perde tira isto de unidades
   unidadesPerdaDefensor: 1, // defensor que perde tira isto de unidades
   unidadesPerdaVazia: 1, // atacante que perde para um território vazio
   saqueCapital: 0.5, // capital invadida: o atacante leva metade da reserva de quem perdeu (no mínimo a pilhagem)
@@ -100,9 +103,9 @@ window.GUERRA = {
         { tipo: 'larva', nome: 'Larva', forca: 1, custo: null, rot: 'L', texto: 'Só por Enxamear ou pela carta Eclosão.' },
         { tipo: 'vespa', nome: 'Vespa Parasitoide', forca: 2, custo: 3, rot: 'V', texto: 'Se vencer, 1 unidade que o perdedor tira vira uma Larva sua.' },
       ],
-      // adaptações: compradas com Vida (gasta o turno), uma vez cada, valem até o fim da partida
+      // adaptações: compradas com Vida (conta como ação), uma vez cada, valem até o fim da partida
       adaptacoes: [
-        { id: 'asas', nome: 'Asas', custo: 3, texto: 'As Vespas andam até 2 regiões por Marcha.' },
+        { id: 'asas', nome: 'Asas', custo: 3, texto: 'As Vespas andam 1 região a mais por Marcha.' },
         { id: 'feromonio', nome: 'Feromônio', custo: 2, texto: 'Enxamear também vale numa região viva sem dono vizinha a uma sua; as Larvas a dominam.' },
         { id: 'sentinelas', nome: 'Sentinelas', custo: 2, texto: '+1 de força quando defendem numa região com Larva sua.' },
       ],
@@ -118,14 +121,14 @@ window.GUERRA = {
       nome: 'Crustáceos', papel: 'Fortaleza e muda', cor: '#2f6f73', capitalNome: 'Cidadela de Tongata', capitalTerreno: 'agua', precisaAgua: true, colheita: 1, limiteUnidades: 8,
       bonusDefesaAgua: 1, capitalColher: 2, // a capital rende 2 ao Colher (os Insetos, 1)
       traco: 'Carapaça: +1 de força quando defendem em água ou na capital (a cidadela conta como água).',
-      acao: { nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim do seu próximo turno.', vazio: 'Nenhum Guerreiro seu em campo.', nota: 'troca 1 Guerreiro por uma Guarda de Coral em muda (força 0 até o fim do seu próximo turno)' },
+      acao: { livre: true, nome: 'Muda', custo: 1, texto: 'Pague 1 Vida e troque 1 Guerreiro seu por uma Guarda de Coral; ela tem força 0 até o fim do seu próximo turno.', vazio: 'Nenhum Guerreiro seu em campo.', nota: 'troca 1 Guerreiro por uma Guarda de Coral em muda (força 0 até o fim do seu próximo turno)' },
       unidades: [
         { tipo: 'guarda', nome: 'Guarda de Coral', forca: 3, custo: null, rot: 'G', texto: 'Só pela Muda (força 0 até o fim do seu próximo turno). Ao perder, só é tirada se for a única unidade.' },
         { tipo: 'tamarutaca', nome: 'Tamarutaca', forca: 2, custo: 4, rot: 'T', texto: 'Quando ataca, 1 unidade de força 1 do defensor sai antes da batalha.' },
       ],
       adaptacoes: [
         { id: 'exoesqueleto', nome: 'Exoesqueleto', custo: 2, texto: 'Em muda, a Guarda de Coral tem força 1, e não 0.' },
-        { id: 'correnteza', nome: 'Correnteza', custo: 3, texto: 'Unidades que começam a Marcha em água (ou na capital) andam até 2 regiões.' },
+        { id: 'correnteza', nome: 'Correnteza', custo: 3, texto: 'Unidades que começam a Marcha em água andam 1 região a mais.' },
         { id: 'mareviva', nome: 'Maré Viva', custo: 3, texto: 'No fim das estações que recuperam Vida, as regiões de água que você domina ganham +1 a mais (máximo 4).' },
       ],
       cartas: [
@@ -139,14 +142,14 @@ window.GUERRA = {
     aracnideos: {
       nome: 'Aracnídeos', papel: 'Emboscada e oportunismo', cor: '#6b2d5c', capitalNome: 'Grande Teia', capitalTerreno: 'ruina', colheita: 1, limiteUnidades: 10, teias: 3,
       traco: 'Teias: quem entra numa região com teia sua perde 1 unidade de força 1 ou 2, à escolha dele, e a teia se desfaz. Unidades de força 3 ou mais rasgam a teia: se só elas entraram, ninguém morre. No máximo 3 teias.',
-      acao: { nome: 'Tecer', custo: 1, texto: 'Pague 1 Vida e ponha 1 teia numa região que você domina ou onde tem unidade, sem inimigos e sem teia.', vazio: 'Nenhuma região possível (ou já há teias demais).', nota: 'põe 1 teia lá' },
+      acao: { livre: true, nome: 'Tecer', custo: 1, texto: 'Pague 1 Vida e ponha 1 teia numa região que você domina ou onde tem unidade, sem inimigos e sem teia.', vazio: 'Nenhuma região possível (ou já há teias demais).', nota: 'põe 1 teia lá' },
       unidades: [
         { tipo: 'tecela', nome: 'Tecelã', forca: 1, custo: 3, rot: 'Te', texto: 'Sempre que você conclui uma Marcha, cada Tecelã põe 1 teia grátis onde está, se não houver teia nem inimigos (respeitando o máximo).' },
         { tipo: 'escorpiao', nome: 'Escorpião', forca: 3, custo: 4, rot: 'E', texto: 'Se vencer, quem perdeu não recupera carta (veneno).' },
       ],
       adaptacoes: [
         { id: 'teiagrossa', nome: 'Teia Grossa', custo: 2, texto: 'Até 5 teias no mapa, e não 3.' },
-        { id: 'sedafarta', nome: 'Seda Farta', custo: 3, texto: 'Tecer não custa Vida (ainda gasta o turno).' },
+        { id: 'sedafarta', nome: 'Seda Farta', custo: 3, texto: 'Tecer não custa Vida.' },
         { id: 'tocaia', nome: 'Tocaia', custo: 2, texto: '+1 de força quando defendem numa região com teia sua ou vizinha a uma.' },
       ],
       cartas: [
@@ -160,7 +163,7 @@ window.GUERRA = {
     mamiferos: {
       nome: 'Mamíferos', papel: 'Força bruta em bando', cor: '#8a5a2b', capitalNome: 'Toca de Primus', capitalTerreno: 'floresta', colheita: 1, limiteUnidades: 10, bando: true,
       traco: 'Bando: +1 de força quando têm 3 ou mais unidades na batalha (o Lobo conta como 2).',
-      acao: { nome: 'Pastorear', custo: 0, texto: 'Pegue 1 Vida do banco por uma região sua, sem inimigos, que tenha só 1 de Vida, sem tirar a ficha. Não custa Vida.', vazio: 'Nenhuma região sua com só 1 de Vida.', nota: 'dá +1 Vida do banco sem tirar a ficha' },
+      acao: { livre: true, nome: 'Pastorear', custo: 0, texto: 'Pegue 1 Vida do banco por uma região sua, sem inimigos, que tenha só 1 de Vida, sem tirar a ficha. Não custa Vida.', vazio: 'Nenhuma região sua com só 1 de Vida.', nota: 'dá +1 Vida do banco sem tirar a ficha' },
       unidades: [
         { tipo: 'lobo', nome: 'Lobo da Matilha', forca: 1, custo: 1, rot: 'Lo', texto: 'Conta como 2 unidades para o Bando.' },
         { tipo: 'elefante', nome: 'Elefante Matriarca', forca: 3, custo: 4, rot: 'El', texto: 'Quando defende e perde, nenhuma unidade sua sai: todas recuam (a matriarca protege o bando).' },
@@ -168,7 +171,7 @@ window.GUERRA = {
       adaptacoes: [
         { id: 'matilha', nome: 'Matilha', custo: 2, texto: 'Cada compra de Lobo traz 2 Lobos.' },
         { id: 'pastolargo', nome: 'Pasto Largo', custo: 2, texto: 'Pastorear vale em regiões suas com até 2 de Vida.' },
-        { id: 'migracao', nome: 'Migração', custo: 3, texto: 'Quando 3 ou mais unidades suas saem da mesma região, elas andam até 2 regiões.' },
+        { id: 'migracao', nome: 'Migração', custo: 3, texto: 'Quando 3 ou mais unidades suas saem da mesma região, elas andam 1 região a mais.' },
       ],
       cartas: [
         { id: 'm1', valor: 0, nome: 'Estouro da Manada', texto: '+1 para cada unidade sua acima de 2 na batalha.' },
@@ -181,10 +184,10 @@ window.GUERRA = {
     repteis: {
       nome: 'Répteis', papel: 'Sol, sangue-frio e maldições', cor: '#b5651d', capitalNome: 'Templo do Sol', capitalTerreno: 'deserto', colheita: 1, limiteUnidades: 10,
       traco: 'Sangue-frio: +1 de força no verão e em região de deserto; −1 no inverno.',
-      acao: { nome: 'Amaldiçoar', custo: 1, texto: 'Pague 1 Vida e ponha 1 maldição numa região de outra nação vizinha a uma sua. Enquanto amaldiçoada, ela não paga Tributo ao dono; no fim da estação perde 1 de Vida, que vai para a sua reserva, e a maldição sai.', vazio: 'Nenhuma região de outra nação vizinha a uma sua.', nota: 'põe 1 maldição lá' },
+      acao: { livre: true, nome: 'Amaldiçoar', custo: 1, texto: 'Pague 1 Vida e ponha 1 maldição numa região de outra nação vizinha a uma sua. Enquanto amaldiçoada, ela não paga Tributo ao dono; no fim da estação perde 1 de Vida, que vai para a sua reserva, e a maldição sai.', vazio: 'Nenhuma região de outra nação vizinha a uma sua.', nota: 'põe 1 maldição lá' },
       unidades: [
         { tipo: 'crocodilo', nome: 'Crocodilo', forca: 3, custo: 4, rot: 'Cr', texto: '+1 de força em região de água.' },
-        { tipo: 'tartus', nome: 'Ancião Tartus', forca: 1, custo: 3, rot: 'AT', texto: 'Enquanto estiver no mapa, Amaldiçoar não custa Vida.' },
+        { tipo: 'tartus', nome: 'Ancião Tartus', forca: 1, custo: 3, rot: 'AT', texto: 'Enquanto estiver no mapa, o dono não pode Colher as regiões que você amaldiçoou.' },
       ],
       adaptacoes: [
         { id: 'ovossol', nome: 'Ovos ao Sol', custo: 2, texto: 'No verão, cada compra no Recrutar custa 1 a menos (mínimo 1).' },
@@ -209,7 +212,7 @@ window.GUERRA = {
       ],
       adaptacoes: [
         { id: 'metamorfose', nome: 'Metamorfose Rápida', custo: 2, texto: 'O Girino vira Guerreiro em qualquer região viva, não só em água.' },
-        { id: 'chuvafarta', nome: 'Chuva Farta', custo: 3, texto: 'Chamar a Chuva não custa Vida (ainda gasta o turno).' },
+        { id: 'chuvafarta', nome: 'Chuva Farta', custo: 3, texto: 'Chamar a Chuva não custa Vida (ainda conta como ação).' },
         { id: 'peleumida', nome: 'Pele Úmida', custo: 2, texto: 'O −1 do Bioindicador não vale.' },
       ],
       cartas: [
@@ -223,7 +226,7 @@ window.GUERRA = {
     peixes: {
       nome: 'Peixes', papel: 'Predadores que saíram da água', cor: '#1f5fa8', capitalNome: 'Fossa Abissal', capitalTerreno: 'agua', precisaAgua: true, colheita: 1, limiteUnidades: 10,
       traco: 'Cardume: na água, +1 de força para cada 2 unidades; fora da água, −1 de força.',
-      acao: { nome: 'Rio Abaixo', custo: 0, semAlvo: true, texto: 'Neste turno, até 3 unidades suas que estão em água podem ir para qualquer outra região de água (os rios ligam todas). Depois, conclua a Marcha.', vazio: '', nota: 'abre a correnteza' },
+      acao: { livre: true, nome: 'Rio Abaixo', custo: 0, semAlvo: true, texto: 'Neste turno, até 3 unidades suas que estão em água podem ir para qualquer outra região de água (os rios ligam todas). Depois, conclua a Marcha.', vazio: '', nota: 'abre a correnteza' },
       unidades: [
         { tipo: 'tubarao', nome: 'Tubarão', forca: 3, custo: 4, rot: 'Tu', texto: 'Fora da água, tem força 1.' },
         { tipo: 'poraque', nome: 'Poraquê', forca: 1, custo: 2, rot: 'Po', texto: 'Choque: enquanto ele está na batalha, o adversário tem −1 de força.' },
@@ -244,7 +247,7 @@ window.GUERRA = {
     moluscos: {
       nome: 'Moluscos', papel: 'Telepatia e manipulação', cor: '#c2185b', capitalNome: 'Concha Primeva', capitalTerreno: 'agua', precisaAgua: true, colheita: 1, limiteUnidades: 10, telepatia: true,
       traco: 'Telepatia: na batalha, o adversário escolhe a carta primeiro e ela é revelada; só depois os Moluscos escolhem. Não funciona contra os Anfíbios. Por isso as cartas somam 5.',
-      acao: { nome: 'Controle Mental', custo: 2, texto: 'Pague 2 Vida e mova 1 unidade inimiga de força 1, vizinha a uma região sua, para outra região vizinha a ela, sem batalha.', vazio: 'Nenhuma unidade inimiga de força 1 vizinha a uma região sua.', nota: 'move a unidade inimiga' },
+      acao: { livre: true, nome: 'Controle Mental', custo: 2, texto: 'Pague 2 Vida e mova 1 unidade inimiga de força 1, vizinha a uma região sua, para outra região vizinha a ela, sem batalha.', vazio: 'Nenhuma unidade inimiga de força 1 vizinha a uma região sua.', nota: 'move a unidade inimiga' },
       unidades: [
         { tipo: 'polvo', nome: 'Polvo Cefalus', forca: 1, custo: 2, rot: 'Pv', texto: 'Quando seu lado perde, nunca é a unidade tirada (tinta).' },
         { tipo: 'kraken', nome: 'Kraken', forca: 3, custo: 5, rot: 'Kr', texto: 'Só entra em água. Ao entrar numa batalha, o adversário tira 1 unidade antes.' },
@@ -264,7 +267,7 @@ window.GUERRA = {
     },
     aves: {
       nome: 'Aves', papel: 'Mediadoras e dispersoras', cor: '#c99a06', capitalNome: 'Ninho dos Picos', capitalTerreno: 'floresta', colheita: 1, limiteUnidades: 10, voo: 2,
-      traco: 'Voo: as Aves marcham até 2 regiões, passando por cima de inimigos e teias.',
+      traco: 'Voo: as Aves voam até 2 regiões em qualquer direção, por cima de inimigos, teias e terras alheias.',
       acao: { nome: 'Semear', custo: 1, semAlvo: true, texto: 'Pague 1 Vida e dê +1 de Vida a até 2 regiões vivas onde há Aves (máximo 4); a mesa escolhe as de menos Vida.', vazio: 'Nenhuma região viva com Aves.', nota: 'semeia' },
       unidades: [
         { tipo: 'arara', nome: 'Arara Semeadora', forca: 1, custo: 2, rot: 'Ar', texto: 'No fim da estação, a região viva onde ela está ganha +1 de Vida.' },
@@ -286,7 +289,7 @@ window.GUERRA = {
     humanos: {
       nome: 'Humanos', papel: 'Tecnologia que polui', cor: '#5d6d7e', capitalNome: 'Arcologia', capitalTerreno: 'cidade', colheita: 1, limiteUnidades: 10, maquinas: true,
       traco: 'Máquinas: ao Colher, não tiram fichas das regiões (a Vida vem do banco). No fim de cada estação, cada região que dominam perde 1 de Vida (poluição). A capital não polui.',
-      acao: { nome: 'Desembarque', custo: 1, texto: 'Pague 1 Vida e escolha uma região sua ou sem dono, sem inimigos, em qualquer lugar: neste turno de Recrutar, até 2 unidades comuns nascem lá.', vazio: 'Nenhuma região possível.', nota: 'abre o desembarque (recrute em seguida)' },
+      acao: { livre: true, nome: 'Desembarque', custo: 1, texto: 'Pague 1 Vida e escolha uma região sua ou sem dono, sem inimigos, em qualquer lugar: neste turno de Recrutar, até 2 unidades comuns nascem lá.', vazio: 'Nenhuma região possível.', nota: 'abre o desembarque (recrute em seguida)' },
       unidades: [
         { tipo: 'droide', nome: 'Droide', forca: 1, custo: 1, rot: 'Dr', texto: 'Só sai por derrota em batalha: teia, cartas e habilidades não o tiram.' },
         { tipo: 'mecha', nome: 'Mecha de Assalto', forca: 4, custo: 6, rot: 'Me', texto: 'Não entra em floresta.' },
@@ -294,7 +297,7 @@ window.GUERRA = {
       adaptacoes: [
         { id: 'filtros', nome: 'Filtros', custo: 3, texto: 'A poluição nunca tira a última ficha de uma região.' },
         { id: 'linha', nome: 'Linha de Montagem', custo: 2, texto: 'Cada compra de Droide traz 2 Droides.' },
-        { id: 'baseavancada', nome: 'Base Avançada', custo: 2, texto: 'Desembarque não custa Vida (ainda gasta o turno).' },
+        { id: 'baseavancada', nome: 'Base Avançada', custo: 2, texto: 'Desembarque não custa Vida.' },
       ],
       cartas: [
         { id: 'h1', valor: 0, nome: 'Escudo de Energia', texto: 'Se perder, não tira unidade (o recuo vale).' },
@@ -309,11 +312,11 @@ window.GUERRA = {
       traco: 'Contaminação: ao Colher, pegam 1 Vida do banco por região morta que dominam (contando no limite de regiões).',
       acao: { nome: 'Mutar', custo: 1, texto: 'Pague 1 Vida e troque 1 unidade comum sua pela seguinte (Recruta vira Guerreiro; Guerreiro vira Campeão).', vazio: 'Nenhuma unidade comum para mutar.', nota: 'muta a unidade' },
       unidades: [
-        { tipo: 'hibrido', nome: 'Híbrido', forca: 1, custo: 2, rot: 'Hi', texto: 'Marcha até 2 regiões (asas).' },
+        { tipo: 'hibrido', nome: 'Híbrido', forca: 1, custo: 2, rot: 'Hi', texto: 'Anda 1 região a mais por Marcha (asas).' },
         { tipo: 'colosso', nome: 'Colosso Radioativo', forca: 4, custo: 5, rot: 'Cl', texto: 'No fim da estação, a região onde está perde 1 de Vida.' },
       ],
       adaptacoes: [
-        { id: 'simbiose', nome: 'Simbiose', custo: 2, texto: 'Mutar não custa Vida (ainda gasta o turno).' },
+        { id: 'simbiose', nome: 'Simbiose', custo: 2, texto: 'Mutar não custa Vida (ainda conta como ação).' },
         { id: 'terraarrasada', nome: 'Terra Arrasada', custo: 3, texto: 'A Contaminação pega 2 de cada região morta.' },
         { id: 'ninhotoxico', nome: 'Ninho Tóxico', custo: 2, texto: '+1 de força quando defendem numa região morta.' },
       ],
