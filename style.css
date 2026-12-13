@@ -170,6 +170,7 @@ h1{font-size:48px;line-height:1}h2{font-size:26px}h3{font-size:18px;margin:14px 
 .det-nacao summary{cursor:pointer;font-weight:700;margin:6px 0}
 
 /* v4.14: teias e escolha de nações */
+.maldicao{position:absolute;left:30px;top:62px;width:26px;height:26px;pointer-events:none}.maldicao svg{width:100%;height:100%}
 .teia{position:absolute;right:30px;top:62px;width:30px;height:30px;pointer-events:none}.teia svg{width:100%;height:100%}
 .lobby-nacoes{border:2px solid var(--tinta);border-radius:10px;margin:10px 0;padding:6px 12px;display:flex;gap:14px;flex-wrap:wrap}
 .lobby-nacoes legend{font-weight:700;padding:0 6px}
@@ -180,3 +181,34 @@ h1{font-size:48px;line-height:1}h2{font-size:26px}h3{font-size:18px;margin:14px 
 .reserva-topo svg{width:22px;height:22px}
 .reserva-topo strong{font-size:26px;line-height:1;color:#2f6a1f}
 #vez{margin-left:16px}
+
+/* lembrete de recuperar carta */
+.lembrete{border:3px solid var(--ferrugem);background:#fbeee2;border-radius:12px;padding:10px 12px;margin-bottom:12px;animation:pulsa 1.6s ease-in-out 3}
+.lembrete .marcs{margin-top:8px}
+@keyframes pulsa{0%,100%{box-shadow:0 0 0 0 rgba(143,63,30,.0)}50%{box-shadow:0 0 0 6px rgba(143,63,30,.25)}}
+
+/* v4.21: leitura do mapa */
+.hex .borda{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hex .borda polygon{fill:none;stroke:transparent;stroke-width:7}
+.hex.dominada .borda polygon{stroke:var(--dom)}
+.hex.capital .borda polygon{stroke:none}
+.dom{transform:scale(.8);transform-origin:top left}
+.hex .rachas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.hex.morta .rachas{display:block}.hex .rachas path{fill:none;stroke:#3a3229;stroke-width:2.2;stroke-linecap:round;opacity:.65}
+.hex.morta{filter:grayscale(1) brightness(.78) contrast(1.05)}
+.hex.em-batalha{animation:pulsoBat 1.2s ease-in-out infinite}
+@keyframes pulsoBat{0%,100%{filter:none}50%{filter:brightness(1.18) saturate(1.3) drop-shadow(0 0 0 #c0392b)}}
+#tinta-estacao{position:absolute;inset:0;pointer-events:none;transition:background .6s}
+#mapa[data-est="1"] #tinta-estacao{background:rgba(255,190,60,.10)}
+#mapa[data-est="2"] #tinta-estacao{background:rgba(200,100,30,.10)}
+#mapa[data-est="3"] #tinta-estacao{background:radial-gradient(circle,rgba(255,255,255,.55) 1.2px,transparent 1.6px) 0 0/22px 22px,rgba(190,220,250,.22)}
+#rastro{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.bat-lado.vira svg.arte{animation:vira .5s ease-out}
+@keyframes vira{from{transform:rotateY(90deg)}to{transform:rotateY(0)}}
+.placar{display:grid;gap:3px;max-width:560px;margin:4px 0}
+.pl-linha{display:grid;grid-template-columns:150px 1fr 34px;align-items:center;gap:8px;font-size:13px}
+.pl-nome{display:flex;align-items:center;gap:5px;font-weight:700}.pl-nome svg{width:16px;height:16px}
+.pl-barra{position:relative;height:10px;background:#e6ddd0;border-radius:6px;overflow:visible}
+.pl-barra i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.pl-linha.mundo .pl-barra i{background:#5fa33f}
+.pl-barra b{position:absolute;top:-3px;width:3px;height:16px;background:#c0392b;border-radius:2px}

@@ -53,7 +53,7 @@ export function gerarMapa(G, lugares, rnd = Math.random) {
     // nota de justiça: Vida perto de cada capital, terreno de defesa perto, terreno favorito
     const valor = capIds.map((cid) => comuns.reduce((s, r) => s + r.vida * peso(D[cid][r.id]), 0));
     const defesa = capIds.map((cid) => comuns.filter((r) => D[cid][r.id] <= 2 && G.terrenoDefensivo.includes(r.terreno)).length);
-    const favOk = capIds.every((cid) => { const N = G.nacoes[capDe[cid]]; const fav = N.precisaAgua ? 'agua' : N.terrenoFavorito; return !fav || comuns.some((r) => r.terreno === fav && D[cid][r.id] <= 2); });
+    const favOk = capIds.every((cid) => { const N = G.nacoes[capDe[cid]]; const fav = N.precisaAgua ? 'agua' : N.terrenoFavorito; return !fav || comuns.some((r) => r.terreno === fav && D[cid][r.id] <= (N.precisaAgua ? 1 : 2)); });
     const difV = Math.max(...valor) - Math.min(...valor); const difD = Math.max(...defesa) - Math.min(...defesa);
     // acampamentos: um por capital, à mesma distância dela e mais perto dela que das outras
     let rebeldes = null;

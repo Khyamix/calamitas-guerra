@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 4.20)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.0)
 
-Mesa online para testar a versão 4.20 do board game, "a Vida é tudo".
+Mesa online para testar a versão 5.0 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -18,10 +18,28 @@ Mesa online para testar a versão 4.20 do board game, "a Vida é tudo".
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
 
+## As 11 nações na mesa (5.0)
+
+Até 4 por mesa, marcadas no lobby. Tudo abaixo é automático:
+
+- **Répteis:** Sangue-frio (+1 no verão e no deserto; −1 no inverno, salvo Couraça). Amaldiçoar põe uma caveira numa região de outra nação vizinha à sua; no fim da estação ela perde 1 Vida (2 com Peçonha). Grátis com o Ancião Tartus no mapa. Crocodilo +1 na água. Ovos ao Sol barateia as compras do verão.
+- **Anfíbios:** Bioindicador (+1 em região com 3+ de Vida, −1 com 1 ou menos). Chamar a Chuva dá +2 a uma região viva de água ou floresta. O Girino vira Guerreiro no fim da estação se estiver na água. O Assassino anula a unidade mais forte do defensor. Névoa cancela a batalha e devolve o atacante. Imunes à Telepatia.
+- **Peixes:** Cardume (+1 por 2 unidades na água; −1 fora, salvo Guelras). Rio Abaixo: até 3 unidades (5 com Rio Cheio) vão de uma água para qualquer outra; o turno vira Marcha. Tubarão vale 1 fora da água; Poraquê +1. Desova escolhe a água onde as compras nascem.
+- **Moluscos:** Telepatia (o adversário escolhe primeiro e a carta dele é revelada na hora; os Moluscos esperam). Controle Mental leva uma unidade inimiga de força 1 para outra região vizinha. Polvo nunca é a unidade tirada na derrota. Kraken só entra em água; ao começar uma batalha, o adversário tira 1 unidade.
+- **Aves:** Voo de 2 regiões (3 com Térmicas) passando por cima de tudo. Semear dá +1 às regiões com Aves de menos Vida (2, ou 3 com Ninhal). Arara: +1 na região no fim da estação. Condor +1 atacando. Trégua cancela a batalha quando defendem.
+- **Humanos:** Máquinas (Colher não tira ficha). No fim da estação, cada região dominada perde 1 (poluição; Filtros guardam a última ficha). Desembarque: até 2 unidades comuns compradas no turno nascem na região escolhida. Droide: teia, cartas e habilidades não o tiram. Mecha não entra em floresta. Artilharia tira 1 unidade de força 1 ao revelar.
+- **Mutantes:** Contaminação (terra morta sua rende ao Colher). Mutar: Recruta vira Guerreiro, Guerreiro vira Campeão. Híbrido anda 2. Colosso tira 1 da região no fim da estação. Regeneração devolve à capital as unidades tiradas. Absorção converte 1 unidade tirada em Recruta.
+- **Mapa:** cada nação da água ganha +1 hexágono de água e água vizinha à capital (antes: até 2 passos), para o Kraken poder sair.
+
+## Ajustes de mesa (5.0, antes previstos para a 4.21)
+
+- Lembrete no topo do painel de quem perdeu: **Recuperar carta**, com botão direto. A recuperação vence no fim do turno seguinte e some quando a mão volta inteira.
+- Visual: borda de domínio na cor da nação, rachaduras nas regiões mortas, tinta da estação no mapa, região pulsando na batalha, rastro da marcha com seta, carta virando ao revelar e placar em barras com a linha da morte do mundo.
+
 ## Revisão das nações (4.20)
 
 - Enxame só atacando; Tecelã custa 3; Oportunista +1; Elefante: defendendo e perdendo, ninguém sai.
-- Nações da água (`precisaAgua` em `data.js`): +1 hexágono de água no mapa para cada uma e água a até 2 passos da capital.
+- Nações da água (`precisaAgua` em `data.js`): +1 hexágono de água no mapa para cada uma e água a até 2 passos da capital (na 5.0: vizinha).
 
 ## Limites e Recrutar (4.19)
 
