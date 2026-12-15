@@ -1,6 +1,6 @@
-# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.4)
+# Calamitas: Guerra em Orbis Fractus — mesa de teste (versão 5.5)
 
-Mesa online para testar a versão 5.4 do board game, "a Vida é tudo".
+Mesa online para testar a versão 5.5 do board game, "a Vida é tudo".
 
 ## Como jogar
 
@@ -17,6 +17,14 @@ Mesa online para testar a versão 5.4 do board game, "a Vida é tudo".
 7. O **placar** no topo é calculado sozinho: reserva + Vida das regiões que você controla (sem a capital).
 
 **Testar sozinho** guarda tudo no navegador e deixa trocar de lado.
+
+## Mudanças da 5.5
+
+- **Mapa maior:** 21 hexágonos (2 jogadores, capitais a 6 passos), 26 (3) e 31 (4); pilha de 40 hexágonos, 8 por terreno.
+- **Objetivos de estação:** 4 dos 13 sorteados, um por estação, visíveis no topo junto com o próximo. Valem 2 pontos (3 no inverno), numa trilha à parte da Vida; empate dá 1 a cada empatado.
+- **Locais especiais:** 3 (2 jogadores) ou 4 no mapa, igualmente perto das capitais: Nascente, Forte, Passagem, Mercado e Santuário.
+- **Capital:** +1 de defesa; saque fixo de 3 Vida (ou a pilhagem, se maior); +2 para retomar a própria capital.
+- **Tributo:** teto 4.
 
 ## Mudanças da 5.4
 

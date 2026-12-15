@@ -1,7 +1,7 @@
 // Calamitas: Guerra em Orbis Fractus — conteúdo da versão 4 ("a Vida é tudo").
 // Para mudar regras, cartas, unidades ou o mapa, edite só este arquivo.
 window.GUERRA = {
-  versao: '5.4',
+  versao: '5.5',
   limiteUnidadesPadrao: 10, // unidades em campo por nação (cada nação pode ter o seu)
   turnosPorEstacao: [4, 4, 4, 2], // turnos de cada jogador por estação (inverno curto, só para fechar)
   regioesColher: [3, 2, 4, 3], // por estação (Estiagem no verão, Colheita no outono)
@@ -22,9 +22,9 @@ window.GUERRA = {
   mapa: {
     passoX: 150, passoY: 173, desloca: 86, hexL: 196, hexA: 170, // colunas pares descem meio hexágono
     formas: {
-      2: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2]], capitais: [[0, 0], [4, 0]] }, // 17 hexágonos, 15 da pilha; capitais a 4 passos
-      3: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3]], capitais: [[1, 0], [3, 3], [5, 0]] }, // 21, 18 da pilha; capitais a 4 passos
-      4: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [0, 1, 2]], capitais: [[1, 0], [1, 3], [5, 0], [5, 3]] }, // 24, 20 da pilha
+      2: { colunas: [[0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 2], [0, 1, 2]], capitais: [[0, 1], [6, 1]] }, // 21 hexágonos; capitais a 6 passos
+      3: { colunas: [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2]], capitais: [[1, 0], [3, 3], [5, 0]] }, // 26
+      4: { colunas: [[0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3], [0, 1, 2, 3, 4], [0, 1, 2, 3]], capitais: [[1, 0], [1, 4], [5, 0], [5, 4]] }, // 31
     },
     // o sorteio se repete até a Vida perto de cada capital (vizinhos valem 1, a 2 passos valem ½)
     // diferir no máximo 1, os terrenos de defesa perto diferirem no máximo 1
@@ -32,7 +32,7 @@ window.GUERRA = {
     equilibrio: { vidaPerto: 1, defesaPerto: 1, vidaTotal: 2, tentativas: 1500 },
   },
   // pilha de hexágonos: 4 de cada terreno; o sorteio pega os terrenos por igual
-  pilha: [ // 6 de cada terreno, Vida de 1 a 4
+  pilha: [ // 8 de cada terreno, Vida de 1 a 4
     { nome: 'Floresta Tropical', terreno: 'floresta', vida: 4 }, { nome: 'Bosque Tranquilo', terreno: 'floresta', vida: 4 },
     { nome: 'Mata dos Esporos', terreno: 'floresta', vida: 3 }, { nome: 'Selva de Fungos', terreno: 'floresta', vida: 3 },
     { nome: 'Floresta de Musgo', terreno: 'floresta', vida: 2 }, { nome: 'Bosque das Cigarras', terreno: 'floresta', vida: 2 },
@@ -48,6 +48,11 @@ window.GUERRA = {
     { nome: 'Oásis Partido', terreno: 'deserto', vida: 3 }, { nome: 'Salinas', terreno: 'deserto', vida: 2 },
     { nome: 'Desfiladeiro', terreno: 'deserto', vida: 1 }, { nome: 'Terra dos Ventos', terreno: 'deserto', vida: 1 },
     { nome: 'Dunas de Vidro', terreno: 'deserto', vida: 1 }, { nome: 'Vale das Ossadas', terreno: 'deserto', vida: 1 },
+    { nome: 'Raízes Antigas', terreno: 'floresta', vida: 3 }, { nome: 'Clareira Viva', terreno: 'floresta', vida: 2 },
+    { nome: 'Estuário', terreno: 'agua', vida: 3 }, { nome: 'Brejo Fundo', terreno: 'agua', vida: 2 },
+    { nome: 'Praça Vazia', terreno: 'cidade', vida: 3 }, { nome: 'Viaduto Partido', terreno: 'cidade', vida: 2 },
+    { nome: 'Fábrica Morta', terreno: 'ruina', vida: 2 }, { nome: 'Cemitério de Trens', terreno: 'ruina', vida: 1 },
+    { nome: 'Mar de Sal', terreno: 'deserto', vida: 2 }, { nome: 'Cânion Seco', terreno: 'deserto', vida: 1 },
   ],
   // unidades comuns a todas as nações
   comuns: [
@@ -66,12 +71,41 @@ window.GUERRA = {
   // batalha
   // território: Tributo no fim da estação (regiões dominadas, vivas, não colhidas) e Apoio na defesa
   pontosAdaptacao: 2,
+  // capital: saque fixo (ou a pilhagem normal, se maior), defesa fixa e bônus para retomar a própria
+  saqueCapitalFixo: 3, defesaCapital: 1, retomadaCapital: 2,
+  // objetivos de estação: um por estação, sorteados no início; valem pontos numa trilha à parte (não são Vida)
+  pontosObjetivo: [2, 2, 2, 3], // inverno vale 3; empate: 1 para cada empatado
+  objetivos: [
+    { id: 'matas', nome: 'Senhor das Matas', texto: 'Quem domina mais florestas.' },
+    { id: 'mar', nome: 'Mar Aberto', texto: 'Quem domina mais regiões de água.' },
+    { id: 'pedra', nome: 'Coração de Pedra', texto: 'Quem domina mais cidades.' },
+    { id: 'areia', nome: 'Areia e Pó', texto: 'Quem domina mais desertos e ruínas.' },
+    { id: 'arrasada', nome: 'Terra Arrasada', texto: 'Quem domina mais regiões mortas.' },
+    { id: 'jardim', nome: 'Jardineiro', texto: 'Quem tem mais Vida somada nas regiões que domina.' },
+    { id: 'expansao', nome: 'Expansão', texto: 'Quem dominou mais regiões novas nesta estação.' },
+    { id: 'sangue', nome: 'Sangue', texto: 'Quem venceu mais batalhas nesta estação.' },
+    { id: 'cacada', nome: 'Caçada aos Rebeldes', texto: 'Quem venceu mais batalhas contra Rebeldes nesta estação.' },
+    { id: 'fronteira', nome: 'Fronteira', texto: 'Quem domina mais regiões vizinhas a regiões de outra nação.' },
+    { id: 'cerco', nome: 'Cerco', texto: 'Quem tem mais unidades vizinhas a capitais inimigas.' },
+    { id: 'hoste', nome: 'Hoste', texto: 'Quem tem mais força somada em campo.' },
+    { id: 'pacto', nome: 'Pacto com o Mundo', texto: 'Quem colheu menos vezes nesta estação.' },
+  ],
+  // locais especiais: sorteados no mapa, longe das capitais e à mesma distância delas (diferença de no máximo 1)
+  locaisPorMesa: { 2: 3, 3: 4, 4: 4 },
+  locais: [
+    { id: 'nascente', nome: 'Nascente', simbolo: '≈', texto: 'Colher aqui rende +1, sem tirar ficha a mais.' },
+    { id: 'forte', nome: 'Forte', simbolo: '▲', texto: '+2 de força para quem defende aqui.' },
+    { id: 'passagem', nome: 'Passagem', simbolo: '»', texto: 'Unidades que começam a Marcha aqui andam até 2 regiões.' },
+    { id: 'mercado', nome: 'Mercado', simbolo: '◆', texto: '+1 de Tributo para quem domina, mesmo acima do teto.' },
+    { id: 'santuario', nome: 'Santuário', simbolo: '✦', texto: '3 pontos no fim do jogo para quem domina.' },
+  ],
+  pontosSantuario: 3,
   pontoDominio: 1,
   acoesPorTurno: 2,
   passosMarcha: 1, // Marchar pode ser feita 2 vezes no turno
   defesaVazia: 1, defesaVaziaInverno: 2, // território sem unidades se defende com isto + apoio + carta
   limiteRegiao: 4, limiteCapital: 6, // unidades de uma nação por região (a própria capital aceita 6)
-  tetoTributo: 3, apoioMax: 2, flancoMax: 2, // flanco: +1 por região de origem do ataque além da primeira
+  tetoTributo: 4, apoioMax: 2, flancoMax: 2, // flanco: +1 por região de origem do ataque além da primeira
   vitoriaBanco: 1, // o vencedor sempre ganha isto do banco
   pilhagemAtacante: 2, // o atacante vencedor pega isto da reserva do perdedor
   pilhagemDefensor: 2, // o defensor vencedor pega isto da reserva do atacante

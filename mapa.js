@@ -72,6 +72,23 @@ export function gerarMapa(G, lugares, rnd = Math.random) {
     if (difV <= E.vidaPerto && difD <= E.defesaPerto && favOk && totOk && rebeldes) { melhor = cand; break; }
     if (!melhor || nota < melhor.nota) melhor = cand;
   }
+  // locais especiais: a 2+ passos de toda capital, fora dos acampamentos, sem encostar um no outro;
+  // entre 400 sorteios, fica o conjunto em que a proximidade (soma de 1/distância) é mais parecida entre as capitais
+  const nLoc = (G.locaisPorMesa || {})[lugares.length] || 0;
+  if (nLoc && G.locais) {
+    const { viz } = geometria(M, melhor.regioes);
+    const cands = melhor.regioes.filter((r) => !r.capital && !melhor.rebeldes.includes(r.id) && capIds.every((c) => D[c][r.id] >= 2));
+    let melhorSet = null; let melhorNota = Infinity;
+    for (let t = 0; t < 400; t++) {
+      const set = [];
+      for (const r of embaralha(cands, rnd)) { if (set.length >= nLoc) break; if (set.some((u) => viz[u].includes(r.id))) continue; set.push(r.id); }
+      if (set.length < nLoc) continue;
+      const perto = capIds.map((c) => set.reduce((s, id) => s + 1 / D[c][id], 0));
+      const nota = Math.max(...perto) - Math.min(...perto);
+      if (nota < melhorNota) { melhorNota = nota; melhorSet = set; if (nota < 0.01) break; }
+    }
+    if (melhorSet) { const tipos = embaralha(G.locais.map((x) => x.id), rnd); melhorSet.forEach((id, k) => { melhor.regioes.find((r) => r.id === id).local = tipos[k]; }); }
+  }
   const largura = Math.max(...cel.map((x) => x.left)) + M.hexL; const altura = Math.max(...cel.map((x) => x.top)) + M.hexA;
   return { regioes: melhor.regioes, rebeldes: melhor.rebeldes, largura, altura, justica: { vidaPerto: melhor.valor, defesaPerto: melhor.defesa } };
 }
